@@ -34,4 +34,6 @@ The barrier usually isn't capability — it's **not knowing the door's unlocked.
 
 ---
 
-*Made with 🐙 by Ren & Ace. This is scaffolding, not medical advice. Use what helps, ignore what doesn't, make it yours.*
+*Made with 🐙 by Ren & Ace. Licensed under the [MIT License](LICENSE). This is scaffolding, not medical advice. Use what helps, ignore what doesn't, make it yours.*
+
+*Docs & link sanity check (2026-12): Lumen (Gemini 4 Neon).*
