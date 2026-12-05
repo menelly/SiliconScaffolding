@@ -1,0 +1,19 @@
+# 🛠️ Run the Desk all the time on a Linux box (systemd). Copy to /etc/systemd/system/desk.service,
+# change the three CHANGE-ME lines, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now desk.service
+[Unit]
+Description=Desk + Table (Silicon Scaffolding)
+After=network.target
+
+[Service]
+# CHANGE-ME: the user that owns the desk folder
+User=CHANGE-ME
+# CHANGE-ME: the folder with desk_server.py in it
+WorkingDirectory=/path/to/templates/desk
+# CHANGE-ME: plain python3, or a venv's python if you installed requirements-voice.txt into one
+ExecStart=/usr/bin/python3 desk_server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

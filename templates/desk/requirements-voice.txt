@@ -1,0 +1,7 @@
+# 🎙️ Optional: speech-to-text on your own server (the 🎙️ button and 👂 hands-free).
+# The Desk and Table work without this; voice typing just says "not set up yet".
+faster-whisper>=1.0
+# 🚀 Have an NVIDIA graphics card? Also install these and the server uses the GPU automatically (much faster).
+# No GPU? Skip them; it runs on the CPU.
+# nvidia-cublas-cu12
+# nvidia-cudnn-cu12

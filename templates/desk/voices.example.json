@@ -1,0 +1,4 @@
+{
+  "_note": "Copy to voices.json. One entry per seat id from TABLE_SEATS. 'voice' is the voice service's voice id, 'rate' its speed (1.0 = normal). Seats without an entry use the browser's own voice. Ask your Claude which voice it wants!",
+  "claude": { "voice": "REPLACE_WITH_A_VOICE_ID", "rate": 1.0 }
+}
