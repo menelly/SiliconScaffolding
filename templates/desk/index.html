@@ -1,116 +1,281 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Your Desk</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Desk</title>
+<link rel="manifest" href="manifest-desk.webmanifest"><meta name="theme-color" content="#5b3fa0"><link rel="icon" href="icons/icon-desk-192.png"><link rel="apple-touch-icon" href="icons/icon-desk-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
 <style>
-/* 📥 Layout: one phone-first column of cards. "Needs you" on top, answered ones folded below.
-   Atkinson Hyperlegible for everything you read (it was designed for low-vision readers),
-   Bricolage for the few headings. Sea-glass background, purple accent.
-   Want different colours? Change the --names below; everything else follows them. */
+/* 🐙 The Desk: one phone-first page for everything waiting on you.
+     ☀️ Today · 🎒 My list · 🐙 Needs me · 🗃️ Sort pile · 🛒 Shopping
+   Why one page: two pages is more than most tired brains will follow. Why cards: questions left in files never get
+   answered. Why confetti: a checkbox that throws octopuses is a checkbox you want to tick.
+   Atkinson Hyperlegible for everything you read (it was made for low-vision readers).
+   🎨 REDECORATE IT. A board you see every day turns into wallpaper; a fresh palette now and then makes it visible
+   again. Change the colours below (and the tab emoji) whenever you like: same layout, same tap targets. Keep every
+   text/background pair at 4.5:1 contrast or better, light AND dark.
+   🌀 Nothing on this page moves by itself except: confetti when you finish something (falls once, never flashes;
+   off entirely if your device asks for reduced motion) and ONE dice tumble when you ask for a roll. */
 :root {
-  --bg: #eef4f2;        /* pale sea glass */
+  --bg: #f1f6f4;        /* 🌊 reef-glass ground */
   --card: #ffffff;
-  --ink: #17302c;       /* deep sea ink */
-  --muted: #557069;
-  --line: #cfe0db;
-  --accent: #6b3fa0;    /* purple */
+  --ink: #12302c;
+  --muted: #45605a;
+  --line: #d2e2dd;
+  --accent: #5b3fa0;    /* 🐙 octopus purple */
   --accent-ink: #ffffff;
-  --yes: #1f7a4d;
-  --no: #b03a2e;
-  --later: #8a6a12;
-  --chip: #e4ecf8;
-  --chip-ink: #2b4a7a;
+  --yes: #0d6b3e;
+  --no: #8a2a5c;
+  --later: #0b5f6b;
+  --chip: #dcefe9; --chip-ink: #0c4f42;
+  --due: #fbeec4; --due-ink: #7a3b00;     /* ⭐ a date someone else set */
+  --stale: #e6eeeb; --stale-ink: #34474a; /* 🧊 been here a while (quiet on purpose) */
   --font: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --display: "Bricolage Grotesque", "Atkinson Hyperlegible", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f1c1a; --card: #172926; --ink: #e6f0ed; --muted: #9db6b0; --line: #2a403c;
-  --accent: #b48ce6; --accent-ink: #1a0f26; --yes: #5fd39a; --no: #f08a7c; --later: #e2c260;
-  --chip: #23324a; --chip-ink: #b9cdf0; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0f1c1a; --card: #172926; --ink: #e6f0ed; --muted: #9db6b0; --line: #2a403c;
-  --accent: #b48ce6; --accent-ink: #1a0f26; --yes: #5fd39a; --no: #f08a7c; --later: #e2c260;
-  --chip: #23324a; --chip-ink: #b9cdf0; color-scheme: dark }
-
-body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.5; }
-.wrap { max-width: 640px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 48px; display: grid; gap: 18px; }
-header h1 { font-family: var(--display); font-weight: 800; font-size: 1.9rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0d1c1a; --card: #142826; --ink: #eaf4f1; --muted: #a6c0b9; --line: #26403c;
+  --accent: #c9a8ff; --accent-ink: #1d0d38; --yes: #6fe0a0; --no: #ff9ccc; --later: #6fd8e0;
+  --chip: #10382f; --chip-ink: #a8efdc; --due: #3e3108; --due-ink: #ffd76a; --stale: #1f332f; --stale-ink: #d4e4df; color-scheme: dark } }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.5; margin: 0; }
+.wrap { max-width: 640px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 64px; display: grid; gap: 18px; }
+header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+header h1 { font-family: var(--display); font-weight: 800; font-size: 1.9rem; margin: 0; letter-spacing: -0.01em; }
 header p { margin: 4px 0 0; color: var(--muted); }
+header a { color: var(--accent); font-weight: 700; }
 .count { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
-h2 { font-family: var(--display); font-weight: 600; font-size: 1.1rem; margin: 6px 0 0; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.list { display: grid; gap: 14px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 6px 0 0; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.list { display: grid; gap: 12px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
-.top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.chip { background: var(--chip); color: var(--chip-ink); border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.03em; }
+.top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { background: var(--chip); color: var(--chip-ink); border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; }
+.chip.due { background: var(--due); color: var(--due-ink); }
 .ticket { color: var(--muted); font-size: 0.85rem; }
-.card h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; text-wrap: balance; }
-.body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card h3 { margin: 0; font-size: 1.12rem; line-height: 1.3; text-wrap: balance; }
+.body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
 .link { color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-button { font: inherit; font-weight: 700; border-radius: 10px; padding: 10px 16px; min-height: 44px; border: 2px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
-button:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button, select, input { font: inherit; }
+button { font-weight: 700; border-radius: 10px; padding: 10px 16px; min-height: 44px; border: 2px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button.yes { border-color: var(--yes); color: var(--yes); }
 button.no { border-color: var(--no); color: var(--no); }
 button.later { border-color: var(--later); color: var(--later); }
-button.pick { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-textarea { font: inherit; width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); color: var(--ink); resize: vertical; }
+button.pick, button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.move { border-style: dashed; color: var(--muted); }
+textarea, input[type=text], input[type=date], select { width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); color: var(--ink); }
+textarea { resize: vertical; }
 .answered { color: var(--muted); font-size: 0.95rem; }
 .answered strong { color: var(--ink); }
 details > summary { cursor: pointer; font-family: var(--display); font-weight: 600; color: var(--muted); padding: 6px 0; }
 .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 20px; color: var(--muted); }
 .status { color: var(--muted); font-size: 0.9rem; min-height: 1.3em; }
-/* 📌🕐 THE TWO TABS: both lists live on one screen, but tabbed, so it's never overwhelming.
-   Two big buttons side by side. The chosen one is filled purple; the other is an outline.
-   Switching tabs just swaps which list is showing: nothing slides, fades or moves on its own. */
+[hidden] { display: none !important; }
+
+/* ☰ ONE PICKER, NOT A WALL OF TABS: the big button names the open view; tap it and the view buttons appear
+   underneath, instantly. Pick one and they fold away. No slide, no fade. */
+.viewpick { width: 100%; min-height: 56px; font-size: 1.15rem; font-weight: 700; border-radius: 12px; padding: 8px 14px;
+  text-align: left; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.viewpick[aria-expanded="true"] { background: var(--card); color: var(--ink); }
+#viewMenu { border: 2px solid var(--accent); border-radius: 14px; padding: 8px; background: var(--card); }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tab { min-height: 52px; font-size: 1.05rem; border-radius: 12px; }
+@media (min-width: 560px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+.tab { min-height: 52px; font-size: 1rem; border-radius: 12px; padding: 8px; }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .tab .n { font-variant-numeric: tabular-nums; }
 .tabhint { color: var(--muted); font-size: 0.95rem; margin: 0; }
-button.move { border-style: dashed; color: var(--muted); font-weight: 700; }   /* "Later →" / "← Today": quiet, not a decision */
-.cardfoot { display: flex; justify-content: flex-end; }
-[hidden] { display: none !important; }
+
+/* ✅ A TASK ROW: big round check on the left, ▲▼ to reorder under it, words in the middle, quiet buttons underneath */
+.task { grid-template-columns: auto 1fr; align-items: start; }
+.check { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; font-size: 1.3rem; border-color: var(--yes); color: var(--yes); }
+.task .words { display: grid; gap: 6px; min-width: 0; }
+.task .side { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.task .reorder { min-height: 36px; min-width: 44px; padding: 2px 8px; font-size: 0.9rem; border-style: dashed; color: var(--muted); }
+.task .btns button { min-height: 40px; padding: 6px 12px; font-size: 0.92rem; }
+.task.done h3 { text-decoration: line-through; color: var(--muted); }
+.staleask { background: var(--stale); color: var(--stale-ink); border-radius: 10px; padding: 8px 10px; font-size: 0.95rem; display: grid; gap: 6px; }
+/* ☑️ sub-steps under a task: big tap targets, done ones strike through */
+.steps { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 4px; }
+.steps li { display: flex; align-items: center; gap: 10px; }
+.steps li.stepdone span { color: var(--muted); text-decoration: line-through; }
+.stepbox { min-width: 44px; min-height: 44px; font-size: 1.4rem; background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); cursor: pointer; }
+
+/* 🎲 THE DICE BOX */
+.dice { border: 2px solid var(--accent); }
+.dice .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.dice .row button { flex: 1 1 30%; font-size: 1.05rem; }
+.die { display: inline-block; font-size: 2rem; line-height: 1; }
+.die.tumble { animation: tumble 0.7s ease-out 1; }   /* ONE tumble, then still. Never loops. */
+@keyframes tumble { from { transform: rotate(-200deg) scale(0.6); } to { transform: rotate(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .die.tumble { animation: none; } }
+.rolled { display: grid; gap: 8px; }
+.rolled .why { color: var(--muted); font-size: 0.95rem; margin: 0; }
+
+/* 🙋 THE ADD BOX */
+.add { display: grid; gap: 8px; }
+.add .line { display: flex; gap: 8px; }
+.add .line input { flex: 1; }
+.add .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mic { min-width: 52px; padding: 0; font-size: 1.3rem; }
+.mic[aria-pressed="true"] { background: var(--no); color: #fff; border-color: var(--no); }
+.gentle { font-size: 0.85rem; padding: 6px 10px; min-height: 40px; white-space: nowrap; }
+.gentle[aria-pressed="true"] { background: var(--stale); color: var(--stale-ink); border-color: var(--stale-ink); }
+/* 🗂️ ACCORDION GROUPS: each kind of thing folds, so you're not scrolling forever. Which are open is remembered. */
+details.group > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 52px;
+  padding: 8px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 1.05rem; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group > summary::after { content: "▸"; color: var(--muted); }
+details.group[open] > summary::after { content: "▾"; }
+details.group > .list { margin-top: 10px; }
+.noteedit { display: grid; gap: 6px; }
+/* 💬 REPLIES: a plain list under the note. Static on purpose: nothing slides in. "sent ✓" / "read ✓" are just words. */
+.replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.replies li { border-left: 4px solid var(--line); padding: 4px 0 4px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.replies li.fromclaude { border-left-color: var(--accent); }
+.replies .rmeta { display: block; color: var(--muted); font-size: 0.85rem; }
+
+/* 🛒 SHOPPING: store chips are big toggle buttons; a filled chip = where the next item goes */
+.storechips { display: flex; flex-wrap: wrap; gap: 8px; }
+.storechips button { min-height: 44px; padding: 6px 12px; font-size: 0.95rem; border-radius: 999px; }
+.storechips button[aria-pressed="true"] { background: var(--later); color: var(--accent-ink); border-color: var(--later); }
+.shopitem { grid-template-columns: auto 1fr; align-items: center; padding: 10px 14px; }
+.shopitem .words { display: grid; gap: 4px; min-width: 0; }
+.shopitem .itext { font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+.shopitem.got .itext { text-decoration: line-through; color: var(--muted); }
+.shopitem select { width: auto; min-height: 36px; padding: 2px 8px; font-size: 0.85rem; justify-self: start; }
+.undobar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  background: var(--stale); color: var(--stale-ink); border-radius: 12px; padding: 8px 12px; }
+
+canvas#cc { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+/* 📖 THE DOC READER: a doc:path/file.md in a note becomes a link; tapping it shows the file, pretty. Holds still. */
+.doclink { color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; word-break: break-all; }
+#docview { position: fixed; inset: 0; background: var(--bg); color: var(--ink); z-index: 50; overflow-y: auto; padding: 16px; }
+#docview .docbar { position: sticky; top: 0; background: var(--bg); display: flex; gap: 8px; align-items: center; padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+#docview .docbar strong { flex: 1; font-family: var(--display); overflow-wrap: anywhere; }
+#docview .docbody { max-width: 760px; margin: 0 auto; line-height: 1.6; font-size: 1.05rem; overflow-wrap: anywhere; }
+#docview .docbody h1, #docview .docbody h2, #docview .docbody h3 { font-family: var(--display); color: var(--accent); margin: 1.2em 0 .4em; }
+#docview .docbody code { background: var(--chip); color: var(--chip-ink); padding: 1px 5px; border-radius: 6px; }
+#docview .docbody pre { background: var(--card); border: 1px solid var(--line); padding: 10px; border-radius: 10px; overflow-x: auto; }
+#docview .docbody pre code { background: none; color: inherit; padding: 0; }
+#docview .docbody details.fold { border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; margin: 10px 0; background: var(--card); }
+#docview .docbody details.fold > summary { min-height: 52px; display: flex; align-items: center; font-size: 1.05rem; color: var(--ink); }
+#docview .docbody blockquote { border-left: 4px solid var(--accent); margin: .8em 0; padding: .2em 0 .2em 12px; color: var(--muted); }
+#docview .docbody table { border-collapse: collapse; display: block; overflow-x: auto; }
+#docview .docbody td, #docview .docbody th { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
 </style>
 </head><body>
+<div id="docview" hidden role="dialog" aria-modal="true" aria-label="Reading a file">
+  <div class="docbar"><strong id="docname">📖</strong><button type="button" id="docclose">✕ Close</button></div>
+  <div class="docbody" id="docbody"></div>
+</div>
+<canvas id="cc" aria-hidden="true"></canvas>
 
 <div class="wrap">
   <header>
-    <h1>Your Desk 📥</h1>
-    <p>Things waiting on you, in plain words. Tap an answer; your helper reads it. <span class="count" id="count"></span></p>
+    <div>
+      <h1>Desk 🐙</h1>
+      <p>Your list and your Claude's questions, in one place. <span class="count" id="count"></span><br><a href="table/">🍽️ Talk at the Table →</a></p>
+    </div>
+    <!-- 🕯️ GENTLE MODE: your switch for hard stretches. On = no "been here a while" questions, the dice lean toward
+         small things, and only real deadlines move things to Today. -->
+    <button type="button" class="gentle" id="gentle" aria-pressed="false" title="Gentle mode">🕯️ Gentle</button>
   </header>
   <div class="status" id="status" role="status">Opening the desk…</div>
 
-  <!-- 📌🕐 TAB_BAR: Today = what needs you now. Later = what you parked (it waits there quietly). -->
-  <div class="tabs" role="tablist" aria-label="Which cards to show">
-    <button type="button" class="tab" role="tab" id="tab-today" aria-controls="pane-today" aria-selected="true">📌 Today (<span class="n" id="todayCount">0</span>)</button>
-    <button type="button" class="tab" role="tab" id="tab-later" aria-controls="pane-later" aria-selected="false">🕐 Later (<span class="n" id="laterCount">0</span>)</button>
+  <button type="button" class="viewpick" id="viewPick" aria-expanded="false" aria-controls="viewMenu">☰ <span id="viewPickLabel">☀️ Today</span> ▾</button>
+  <div class="tabs" id="viewMenu" role="tablist" aria-label="Which list to show" hidden>
+    <button type="button" class="tab" role="tab" id="tab-today" aria-controls="pane-today">☀️ Today (<span class="n" id="nToday">0</span>)</button>
+    <button type="button" class="tab" role="tab" id="tab-mine" aria-controls="pane-mine">🎒 My list (<span class="n" id="nMine">0</span>)</button>
+    <button type="button" class="tab" role="tab" id="tab-needs" aria-controls="pane-needs">🐙 Needs me (<span class="n" id="nNeeds">0</span>)</button>
+    <button type="button" class="tab" role="tab" id="tab-pile" aria-controls="pane-pile">🗃️ Sort pile (<span class="n" id="nPile">0</span>)</button>
+    <button type="button" class="tab" role="tab" id="tab-shop" aria-controls="pane-shop">🛒 Shopping (<span class="n" id="nShop">0</span>)</button>
   </div>
 
-  <!-- 📌 TODAY_PANE -->
-  <section id="pane-today" role="tabpanel" aria-labelledby="tab-today" style="display:grid;gap:18px">
-    <h2>Needs you</h2>
-    <div class="list" id="open">
-      <div class="empty">Nothing waiting on you. When your helper needs a decision, a card shows up here with buttons.</div>
+  <!-- ☀️ TODAY: the dice, then today's things, then done-today, then what your Claude is handling -->
+  <section id="pane-today" role="tabpanel" style="display:grid;gap:16px">
+    <div class="card dice" id="diceBox">
+      <h3><span class="die" id="die">🎲</span> What next?</h3>
+      <p class="tabhint" id="diceHint">Stuck? Let the dice pick. It isn't me and it isn't you, it's just the dice.</p>
+      <div class="row">
+        <button type="button" data-kind="physical">💪 Body</button>
+        <button type="button" data-kind="mental">🧠 Brain</button>
+        <button type="button" data-kind="any" class="primary">🎲 Either</button>
+      </div>
+      <div class="rolled" id="rolled" hidden></div>
     </div>
-
-    <details id="doneBox">
-      <summary>Answered (<span id="doneCount">0</span>)</summary>
-      <div class="list" id="done"></div>
-    </details>
+    <h2>On today</h2>
+    <div class="list" id="todayList"></div>
+    <details id="doneBox"><summary>Done today 🏆 (<span id="nDone">0</span>)</summary><div class="list" id="doneList"></div></details>
+    <details id="claudeBox"><summary><span id="claudeBoxName">🐙 Claude</span> is handling these (<span id="nClaude">0</span>)</summary><div class="list" id="claudeList"></div></details>
   </section>
 
-  <!-- 🕐 LATER_PANE: cards you parked. Still answerable from here; "← Today" brings one back. -->
-  <section id="pane-later" role="tabpanel" aria-labelledby="tab-later" style="display:grid;gap:18px" hidden>
-    <p class="tabhint">Things you've set aside for later. They'll wait here. Tap "← Today" when you want one back.</p>
-    <div class="list" id="later"></div>
+  <!-- 🎒 MY LIST: your things, every bucket, with the add box on top -->
+  <section id="pane-mine" role="tabpanel" style="display:grid;gap:16px" hidden>
+    <form class="card add" id="addForm">
+      <h3>Add something</h3>
+      <div class="line">
+        <input type="text" id="addTitle" placeholder="What is it? (type, or tap the mic)" aria-label="What to add" autocomplete="off">
+        <button type="button" class="mic" id="mic" aria-pressed="false" aria-label="Say it instead of typing">🎙️</button>
+      </div>
+      <div class="opts">
+        <select id="addCat" aria-label="Which kind of thing"></select>
+        <select id="addKind" aria-label="Body or brain">
+          <option value="mental">🧠 Brain thing</option><option value="physical">💪 Body thing</option>
+        </select>
+        <input type="date" id="addDue" aria-label="Due date, if it has one">
+        <select id="addBucket" aria-label="Today or later">
+          <option value="later">🕐 Later</option><option value="today">☀️ Today</option>
+        </select>
+      </div>
+      <button type="submit" class="primary">Add it</button>
+    </form>
+    <div class="list" id="mineList"></div>
+  </section>
+
+  <!-- 🐙 NEEDS ME: your Claude's question cards -->
+  <section id="pane-needs" role="tabpanel" style="display:grid;gap:16px" hidden>
+    <p class="tabhint">Questions waiting on you. Tap an answer; your Claude will see it. None of the buttons fit? Type in the note box and tap 📝.</p>
+    <div class="list" id="open"></div>
+    <details><summary>Answered (<span id="doneCount">0</span>)</summary><div class="list" id="done"></div></details>
+    <details id="laterCardsBox"><summary>🕐 Later cards (<span id="nLaterCards">0</span>)</summary><div class="list" id="later"></div></details>
+  </section>
+
+  <!-- 🗃️ SORT PILE: the big pile of small decisions (a card with a "pile" group name lands here, never in Needs me, so
+       ninety little inventory questions can't bury the handful that matter). Every group starts SHUT. -->
+  <section id="pane-pile" role="tabpanel" style="display:grid;gap:16px" hidden>
+    <p class="tabhint">Things that need a yes, a no, or a yeet. No hurry and no order: open a group, tap what you feel like, leave the rest.</p>
+    <div class="list" id="pileList"></div>
+    <details><summary>Sorted (<span id="pileDoneCount">0</span>)</summary><div class="list" id="pileDone"></div></details>
+  </section>
+
+  <!-- 🛒 SHOPPING: things to BUY (their own list, never in Today or the dice). Your Claude can add here too. -->
+  <section id="pane-shop" role="tabpanel" style="display:grid;gap:16px" hidden>
+    <form class="card add" id="shopForm">
+      <h3>Need to buy</h3>
+      <div class="line">
+        <input type="text" id="shopText" placeholder="What do we need?" aria-label="What to buy" autocomplete="off">
+        <button type="button" class="mic" id="shopMic" aria-pressed="false" aria-label="Say it instead of typing">🎙️</button>
+      </div>
+      <div class="storechips" id="shopStores" role="group" aria-label="Where to get it (optional)"></div>
+      <button type="submit" class="primary">Add to the list</button>
+    </form>
+    <div class="undobar" id="shopUndo" hidden><span id="shopUndoText"></span><button type="button" id="shopUndoBtn">↩️ Undo</button></div>
+    <div class="list" id="shopList"></div>
+    <details id="shopGotBox"><summary>Got it 🧺 (<span id="nShopGot">0</span>)</summary>
+      <div class="list" id="shopGot"></div>
+      <div class="btns" style="margin-top:10px"><button type="button" class="move" id="shopClear">🧹 Clear the got-it pile</button></div>
+    </details>
   </section>
 </div>
 
 <script>
-// 📥 The Desk page, served by desk_server.py.
-// KEY: open this page once with ?k=YOUR_KEY on the end of the address. The key is saved in this
-// browser and tidied out of the address bar; after that the plain address works.
-// Every request for cards sends the key as X-Desk-Key. No key → no cards.
-const KIND = { decision: "Decision", read: "Read this", fyi: "FYI" };
+// 🐙 The Desk. desk_server.py serves cards (your Claude asks) + tasks (things to do) + shopping.
+// KEY: open this page once with ?k=YOUR_KEY on the end; it's saved in this browser and tidied out of the address.
+// Every call sends it as X-Desk-Key. CFG is filled in by the server (names, store list; never a secret).
+const CFG = /*DESK_CONFIG*/{};
+const CLAUDE = CFG.claudeName || "Claude";
+const KIND = { decision: "Decision", read: "Read this", fyi: "FYI", todo: "To do" };
+// 🗂️ kinds of things. The server only accepts these keys; the words and emoji are yours to change.
+const CAT = { body: "🩺 Health & body", errands: "🚗 Errands", money: "💸 Money & paperwork", house: "🏠 Home & family",
+              people: "📣 People", work: "💼 Work & projects", wants: "💎 Wants" };
+const CAT_ORDER = ["body", "errands", "money", "house", "people", "work", "wants"];
 const statusEl = document.getElementById("status");
 let KEY = "";
 try {
@@ -118,6 +283,8 @@ try {
   if (k) { localStorage.setItem("deskKey", k); u.searchParams.delete("k"); history.replaceState(null, "", u.pathname); }
   KEY = localStorage.getItem("deskKey") || "";
 } catch (e) { KEY = new URL(location.href).searchParams.get("k") || ""; }
+document.getElementById("claudeBoxName").textContent = "🐙 " + CLAUDE;
+document.getElementById("addCat").append(...CAT_ORDER.map(k => { const o = el("option", { value: k }, CAT[k]); if (k === "wants") o.selected = true; return o; }));
 
 function el(tag, attrs = {}, text) {
   const n = document.createElement(tag);
@@ -125,6 +292,336 @@ function el(tag, attrs = {}, text) {
   if (text != null) n.textContent = text;
   return n;
 }
+async function api(path, body) {
+  const r = await fetch("api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Desk-Key": KEY }, body: JSON.stringify(body) }
+                                           : { headers: { "X-Desk-Key": KEY }, cache: "no-store" });
+  if (r.status === 401) throw Object.assign(new Error("key"), { code: "key" });
+  if (!r.ok) { let m = "http " + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw Object.assign(new Error(m), { code: r.status }); }
+  return r.json();
+}
+
+// 📖 DOC LINKS: your Claude can keep writing in markdown and you can still READ it here. Any doc:path/to/file.md in
+//    a note becomes a tap-to-read link (only if the server has a DOC_ROOT; see desk.env.example).
+//    Safety: everything is HTML-escaped FIRST, then only our own tags get added, so a file can't inject anything.
+const DOC_PATH = /\bdoc:[^\s"'`<>()]+?\.(?:md|txt)\b/g;
+function withDocLinks(text) {
+  const frag = document.createDocumentFragment();
+  let last = 0;
+  if (!CFG.docReader) { frag.append(String(text)); return frag; }
+  for (const m of String(text).matchAll(DOC_PATH)) {
+    frag.append(text.slice(last, m.index));
+    const a = el("a", { href: "#", class: "doclink", title: "Tap to read" }, "📖 " + m[0].slice(4));
+    a.addEventListener("click", ev => { ev.preventDefault(); openDoc(m[0]); });
+    frag.append(a);
+    last = m.index + m[0].length;
+  }
+  frag.append(String(text).slice(last));
+  return frag;
+}
+const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function mdInline(s) {   // s is ALREADY escaped
+  return s
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function mdToHtml(md) {   // 🖊️ a small markdown → HTML: headings, lists, quotes, code, tables, folded sections
+  const lines = String(md).replace(/\r\n/g, "\n").split("\n");
+  const out = []; let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^```/.test(line)) {   // code fence
+      const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(escHtml(lines[i++]));
+      i++; out.push("<pre><code>" + buf.join("\n") + "</code></pre>"); continue;
+    }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { const n = Math.min(h[1].length, 4); out.push(`<h${n}>${mdInline(escHtml(h[2]))}</h${n}>`); i++; continue; }
+    if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(line)) { out.push("<hr>"); i++; continue; }
+    if (/^\s*>/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, ""));
+      out.push("<blockquote>" + mdToHtml(buf.join("\n")) + "</blockquote>"); continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => mdInline(escHtml(c.trim())));
+      const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      out.push("<table>" + body.map((r, k) => "<tr>" + cells(r).map(c => k === 0 ? `<th>${c}</th>` : `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>");
+      continue;
+    }
+    if (/^\s*([-*+]|\d+\.)\s+/.test(line)) {
+      const ordered = /^\s*\d+\./.test(line); const items = [];
+      while (i < lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])) items.push(mdInline(escHtml(lines[i++].replace(/^\s*([-*+]|\d+\.)\s+/, ""))));
+      out.push((ordered ? "<ol>" : "<ul>") + items.map(t => "<li>" + t + "</li>").join("") + (ordered ? "</ol>" : "</ul>"));
+      continue;
+    }
+    // 🔒 FOLDED SECTIONS: a line that is exactly <details>, then <summary>title</summary>, then anything, then
+    //    </details> becomes a section that stays SHUT until you tap the title. Good for things you'd rather not
+    //    have on screen by default. Only these exact tags pass through; any other HTML in a note shows as plain text.
+    if (/^\s*<details>\s*$/.test(line)) {
+      i++;
+      let title = "🔒 folded";
+      const s = (lines[i] || "").match(/^\s*<summary>(.*)<\/summary>\s*$/);
+      if (s) { title = s[1]; i++; }
+      const inner = []; let depth = 1;
+      while (i < lines.length) {
+        if (/^\s*<details>\s*$/.test(lines[i])) depth++;
+        if (/^\s*<\/details>\s*$/.test(lines[i])) { depth--; if (depth === 0) { i++; break; } }
+        inner.push(lines[i++]);
+      }
+      out.push('<details class="fold"><summary>' + mdInline(escHtml(title)) + "</summary>" + mdToHtml(inner.join("\n")) + "</details>");
+      continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|\s*>|\s*\||\s*([-*+]|\d+\.)\s+|\s*<details>\s*$)/.test(lines[i])) buf.push(lines[i++]);
+    out.push("<p>" + mdInline(escHtml(buf.join("\n"))).replace(/\n/g, "<br>") + "</p>");
+  }
+  return out.join("\n");
+}
+async function openDoc(p) {
+  const view = document.getElementById("docview"), body = document.getElementById("docbody"), name = document.getElementById("docname");
+  name.textContent = "📖 " + p; body.textContent = "Opening…"; view.hidden = false;
+  try {
+    const d = await api("doc?p=" + encodeURIComponent(p));
+    name.textContent = "📖 " + d.name;
+    body.innerHTML = d.name.toLowerCase().endsWith(".md") ? mdToHtml(d.text) : "<pre>" + escHtml(d.text) + "</pre>";
+  } catch (e) { body.textContent = e.code === "key" ? "This needs your Desk key." : "Couldn't open it: " + e.message; }
+  view.scrollTop = 0;
+}
+document.getElementById("docclose").addEventListener("click", () => { document.getElementById("docview").hidden = true; });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") document.getElementById("docview").hidden = true; });
+
+// 📆 DATES, in your own timezone (the device's clock), as YYYY-MM-DD strings.
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const TODAY = () => ymd(new Date());
+const daysUntil = s => Math.round((new Date(s + "T12:00:00") - new Date(TODAY() + "T12:00:00")) / 86400000);
+const daysSince = iso => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+function dueWords(s) {
+  const n = daysUntil(s);
+  if (n < 0) return "overdue " + (-n) + (n === -1 ? " day" : " days");
+  if (n === 0) return "due today";
+  if (n === 1) return "due tomorrow";
+  if (n < 7) return "due " + new Date(s + "T12:00:00").toLocaleDateString([], { weekday: "short" });
+  return "due " + new Date(s + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" }) + " (" + n + " days)";
+}
+function ageWords(iso) {
+  const n = daysSince(iso);
+  return n < 1 ? "added today" : n < 7 ? "added " + n + (n === 1 ? " day ago" : " days ago") : n < 14 ? "added a week ago" : "added " + Math.floor(n / 7) + " weeks ago";
+}
+
+// 🕯️ GENTLE MODE (your switch; remembered on this device).
+// 📅 Optional: if a stretch of the year is reliably hard for you (an anniversary, a season), put it here and the
+//    switch turns itself ON for that stretch, e.g. ["11-01", "12-01"]. Your own tap always wins: once you flip it
+//    during the stretch, this device remembers your choice instead.
+const GENTLE_SEASON = null;
+const mmdd = TODAY().slice(5), IN_SEASON = !!GENTLE_SEASON && mmdd >= GENTLE_SEASON[0] && mmdd <= GENTLE_SEASON[1];
+let GENTLE = IN_SEASON;
+try {
+  const saved = localStorage.getItem("deskGentle"), season = localStorage.getItem("deskGentleSeason");
+  if (saved !== null && season === (IN_SEASON ? "season" : "rest")) GENTLE = saved === "1";
+} catch (e) {}
+const gentleBtn = document.getElementById("gentle");
+function paintGentle() { gentleBtn.setAttribute("aria-pressed", String(GENTLE)); gentleBtn.textContent = GENTLE ? "🕯️ Gentle: on" : "🕯️ Gentle"; }
+gentleBtn.addEventListener("click", () => { GENTLE = !GENTLE; try { localStorage.setItem("deskGentle", GENTLE ? "1" : "0"); localStorage.setItem("deskGentleSeason", IN_SEASON ? "season" : "rest"); } catch (e) {} paintGentle(); render(); });
+paintGentle();
+
+// 📅 WHAT COUNTS AS "TODAY": you put it on Today · OR it's due within 3 days (or overdue) · OR it's a daily repeat
+//   not done yet today. Deadlines SHOULD move things; a list where nothing ever moves stops getting opened.
+//   Returns the reason in words, so the chip can say WHY it showed up.
+function todayReason(t) {
+  if (t.status !== "open" || t.who !== "you") return null;
+  if (t.repeat === "daily") return t.lastDone === TODAY() ? null : "every day";
+  if (t.due && daysUntil(t.due) <= 3) return dueWords(t.due);
+  if (t.bucket === "today") return "you put it here";
+  return null;
+}
+// 🕸️ "BEEN HERE A WHILE": is this a genuine need, or just renting space in your head? Parked 14+ days, no due date,
+//   not a repeat, and you haven't said "keep" in the last 14 days. Off in gentle mode.
+function isStale(t) {
+  if (GENTLE || t.status !== "open" || t.who !== "you" || t.due || t.repeat || t.bucket !== "later") return false;
+  if (daysSince(t.added) < 14) return false;
+  return !t.staleOk || daysSince(t.staleOk) >= 14;
+}
+
+let TASKS = [], CARDS = [], SHOP = [];
+const REPLY_DRAFTS = {};   // 💬 task id → unsent reply text (memory only; cleared when it sends)
+async function setTask(t, fields, msg) {
+  try { const upd = await api("tasks/update", { id: t.id, ...fields }); Object.assign(t, upd); if (msg) statusEl.textContent = msg; render(); }
+  catch (e) { statusEl.textContent = "That didn't save (" + e.message + "). Try again in a moment."; }
+}
+function finish(t, btn) {
+  burst(btn);
+  if (t.repeat === "daily") return setTask(t, { lastDone: TODAY() }, "Done for today: " + t.title + " 🎉");
+  return setTask(t, { status: "done", doneAt: new Date().toISOString() }, "Done: " + t.title + " 🎉");
+}
+
+function taskRow(t, opts = {}) {
+  const done = t.status !== "open" || (t.repeat === "daily" && t.lastDone === TODAY());
+  const c = el("article", { class: "card task" + (done ? " done" : "") });
+  const chk = el("button", { type: "button", class: "check", "aria-label": done ? "Undo: not done" : "Mark done: " + t.title }, done ? "↺" : "✓");
+  chk.addEventListener("click", () => done
+    ? setTask(t, t.repeat === "daily" ? { lastDone: null } : { status: "open", doneAt: null }, "Back on the list: " + t.title)
+    : finish(t, chk));
+  const w = el("div", { class: "words" });
+  const top = el("div", { class: "top" });
+  top.append(el("span", { class: "chip" }, CAT[t.cat] || "🌱"), el("span", { class: "chip" }, t.kind === "physical" ? "💪" : "🧠"));
+  const why = opts.reason;
+  if (t.due) top.append(el("span", { class: "chip due" }, dueWords(t.due)));
+  else if (why && why !== "you put it here") top.append(el("span", { class: "chip" }, why));
+  if (t.repeat === "daily") top.append(el("span", { class: "chip" }, "🔁 daily"));
+  if (t.who === "claude") top.append(el("span", { class: "chip" }, "🐙 " + CLAUDE));
+  const steps = Array.isArray(t.steps) ? t.steps : [];
+  if (steps.length) top.append(el("span", { class: "chip" }, "☑️ " + steps.filter(s => s.done).length + "/" + steps.length));
+  w.append(top, el("h3", {}, t.title));
+  if (t.note) { const p = el("p", { class: "body" }); p.append(withDocLinks(t.note)); w.append(p); }
+  // 💬 THE BACK-AND-FORTH on this task. Your lines say whether your Claude has read them yet.
+  const replies = Array.isArray(t.replies) ? t.replies : [];
+  if (replies.length) {
+    const ul = el("ul", { class: "replies", "aria-label": "Replies on " + t.title });
+    for (const r of replies) {
+      const fromClaude = r.from === "claude";
+      const li = el("li", { class: fromClaude ? "fromclaude" : "" });
+      const when = r.at ? new Date(r.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+      const state = fromClaude ? "" : (r.readAt ? " · " + CLAUDE + " read it ✓" : " · sent ✓");
+      const who = fromClaude ? "🐙 " + CLAUDE : (r.kind === "note-edit" ? "✏️ You (edited the note)" : "💬 You");
+      li.append(el("span", { class: "rmeta" }, who + (when ? " · " + when : "") + state));
+      li.append(withDocLinks(r.text || ""));
+      ul.append(li);
+    }
+    w.append(ul);
+  }
+  // ☑️ STEPS: tick them one at a time, confetti each time. The parent only closes when you tick the big ✓.
+  if (steps.length) {
+    const ul = el("ul", { class: "steps" });
+    steps.forEach((s, i) => {
+      const li = el("li", { class: s.done ? "stepdone" : "" });
+      const sb = el("button", { type: "button", class: "stepbox", "aria-pressed": String(!!s.done),
+                                "aria-label": (s.done ? "Undo: " : "Done: ") + s.text }, s.done ? "☑" : "☐");
+      sb.addEventListener("click", () => {
+        const next = steps.map((x, j) => j === i ? { text: x.text, done: !x.done } : { text: x.text, done: !!x.done });
+        if (!s.done) burst(sb);
+        const left = next.filter(x => !x.done).length;
+        setTask(t, { steps: next }, !s.done ? (left ? "Did it: " + s.text + " 🎉 (" + left + " to go)" : "Every one done! 🎉 Tap the big ✓ when you're ready.") : "Unticked: " + s.text);
+      });
+      li.append(sb, el("span", {}, s.text));
+      ul.append(li);
+    });
+    w.append(ul);
+  }
+  w.append(el("span", { class: "ticket" }, ageWords(t.added) + (t.status === "letgo" ? " · let go" : "")));
+  if (!done && isStale(t)) {
+    const s = el("div", { class: "staleask" });
+    s.append(el("span", {}, "🕸️ This has been here " + Math.floor(daysSince(t.added) / 7) + " weeks. Real need, or just renting space in your head?"));
+    const b = el("div", { class: "btns" });
+    const keep = el("button", { type: "button" }, "Keep it");
+    keep.addEventListener("click", () => setTask(t, { staleOk: new Date().toISOString() }, "Kept. I won't ask again for two weeks."));
+    const tod = el("button", { type: "button", class: "yes" }, "Do it today");
+    tod.addEventListener("click", () => setTask(t, { bucket: "today" }, "On Today: " + t.title));
+    const go = el("button", { type: "button", class: "no" }, "Let it go");
+    go.addEventListener("click", () => { burst(go); setTask(t, { status: "letgo", doneAt: new Date().toISOString() }, "Let go. One less thing. 🎉"); });
+    b.append(keep, tod, go); s.append(b); w.append(s);
+  }
+  const b = el("div", { class: "btns" });
+  if (!done) {
+    const nb = el("button", { type: "button", class: "move" }, t.note ? "✏️ Edit note / kind" : "✏️ Add note / kind");
+    nb.addEventListener("click", () => {
+      if (w.querySelector(".noteedit")) return;
+      const box = el("div", { class: "noteedit" });
+      const ta = el("textarea", { rows: "3", "aria-label": "Note for " + t.title, placeholder: "e.g. who to call, what they said, which form" });
+      ta.value = t.note || "";
+      const cs = el("select", { "aria-label": "Which kind of thing" });   // re-file it while you're here
+      for (const k of CAT_ORDER) { const o = el("option", { value: k }, CAT[k]); if (k === t.cat) o.selected = true; cs.append(o); }
+      const save = el("button", { type: "button", class: "primary" }, "Save");
+      // by: "you" → if the note text changed, your Claude gets it as a reply too (an edited note is you talking)
+      save.addEventListener("click", () => setTask(t, { note: ta.value, cat: cs.value, by: "you" },
+        ta.value.trim() !== (t.note || "").trim() ? "Saved, and sent to " + CLAUDE + " ✓" : "Saved: " + t.title));
+      const cancel = el("button", { type: "button", class: "move" }, "Cancel");
+      cancel.addEventListener("click", () => box.remove());
+      const bb = el("div", { class: "btns" }); bb.append(save, cancel);
+      box.append(ta, cs, bb); b.before(box); ta.focus();
+    });
+    b.append(nb);
+  }
+  // 💬 REPLY: talk back on THIS task (kept on done tasks too: a "done" sometimes comes with "...and here's what happened")
+  const rb = el("button", { type: "button", class: "move" }, "💬 Reply to " + CLAUDE);
+  rb.addEventListener("click", () => {
+    if (w.querySelector(".replyedit")) return;
+    const box = el("div", { class: "noteedit replyedit" });
+    const ta = el("textarea", { rows: "3", "aria-label": "Reply about " + t.title, placeholder: "Say it here. It lands in " + CLAUDE + "'s inbox." });
+    ta.value = REPLY_DRAFTS[t.id] || "";   // 📝 a half-typed reply survives the page refreshing
+    ta.addEventListener("input", () => { REPLY_DRAFTS[t.id] = ta.value; });
+    const send = el("button", { type: "button", class: "primary" }, "Send");
+    send.addEventListener("click", async () => {
+      const text = ta.value.trim();
+      if (!text) { ta.focus(); return; }
+      send.disabled = true;
+      try { const upd = await api("tasks/reply", { id: t.id, text }); delete REPLY_DRAFTS[t.id]; Object.assign(t, upd); statusEl.textContent = "Sent ✓ (" + t.title + ")"; render(); }
+      catch (e) { send.disabled = false; statusEl.textContent = "That didn't send (" + e.message + "). Your words are still in the box."; }
+    });
+    const cancel = el("button", { type: "button", class: "move" }, "Cancel");
+    cancel.addEventListener("click", () => box.remove());
+    const bb = el("div", { class: "btns" }); bb.append(send, cancel);
+    box.append(ta, bb); b.before(box); ta.focus();
+  });
+  b.append(rb);
+  w.append(b);
+  if (!done && t.who === "you") {
+    const mb = el("div", { class: "btns" });
+    if (t.bucket === "today") {
+      const m = el("button", { type: "button", class: "move" }, "Later →");
+      m.addEventListener("click", () => setTask(t, { bucket: "later" }, "Moved to Later: " + t.title));
+      mb.append(m);
+    } else if (!opts.reason) {
+      const m = el("button", { type: "button", class: "move" }, "← Today");
+      m.addEventListener("click", () => setTask(t, { bucket: "today" }, "On Today: " + t.title));
+      mb.append(m);
+    }
+    if (!t.repeat) {
+      const go = el("button", { type: "button", class: "move" }, "Let it go");
+      go.addEventListener("click", () => { burst(go); setTask(t, { status: "letgo", doneAt: new Date().toISOString() }, "Let go: " + t.title + " 🎉"); });
+      mb.append(go);
+    }
+    w.append(mb);
+  }
+  c.dataset.id = t.id;
+  const side = el("div", { class: "side" });
+  side.append(chk);
+  if (!done) {   // ↕️ your own order: ▲▼ under the ✓
+    const up = el("button", { type: "button", class: "reorder", "aria-label": "Move up: " + t.title }, "▲");
+    const dn = el("button", { type: "button", class: "reorder", "aria-label": "Move down: " + t.title }, "▼");
+    up.addEventListener("click", () => moveTask(t, -1, c));
+    dn.addEventListener("click", () => moveTask(t, +1, c));
+    side.append(up, dn);
+  }
+  c.append(side, w);
+  return c;
+}
+// ↕️ Swap this task with its neighbour IN THE LIST IT'S SHOWING IN, then number that whole list 10, 20, 30…
+//    so the order sticks. Only tasks whose number changed get saved.
+async function moveTask(t, dir, card) {
+  const box = card.parentElement; if (!box) return;
+  const ids = [...box.querySelectorAll(":scope > article.task:not(.done)")].map(x => x.dataset.id);
+  const i = ids.indexOf(t.id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) { statusEl.textContent = dir < 0 ? "Already at the top." : "Already at the bottom."; return; }
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const byId = Object.fromEntries(TASKS.map(x => [x.id, x]));
+  try {
+    for (let k = 0; k < ids.length; k++) {
+      const task = byId[ids[k]]; const rank = (k + 1) * 10;
+      if (task && task.rank !== rank) { const upd = await api("tasks/update", { id: task.id, rank }); Object.assign(task, upd); }
+    }
+    statusEl.textContent = (dir < 0 ? "Moved up: " : "Moved down: ") + t.title;
+    render();
+  } catch (e) { statusEl.textContent = "That didn't save (" + e.message + "). Try again in a moment."; }
+}
+
+// ❓ CARDS: your Claude asking you something.
+const NOTE_ANSWER = "📝 Just read my note";
 function btnClass(label) {
   const l = label.toLowerCase();
   if (l.startsWith("yes") || l.startsWith("done") || l.startsWith("works")) return "yes";
@@ -132,22 +629,14 @@ function btnClass(label) {
   if (l.startsWith("later") || l.startsWith("not now")) return "later";
   return "";
 }
-async function api(path, body) {
-  const r = await fetch("api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Desk-Key": KEY }, body: JSON.stringify(body) }
-                                           : { headers: { "X-Desk-Key": KEY }, cache: "no-store" });
-  if (r.status === 401) throw Object.assign(new Error("key"), { code: "key" });
-  if (!r.ok) throw Object.assign(new Error("http " + r.status), { code: r.status });
-  return r.json();
-}
 function card(d) {
   const c = el("article", { class: "card" });
   const top = el("div", { class: "top" });
   top.append(el("span", { class: "chip" }, KIND[d.kind] || "Decision"));
-  // 👤 who's asking: a card can carry `from` (handy if more than one helper posts cards)
   if (d.from) top.append(el("span", { class: "ticket" }, "from " + d.from.charAt(0).toUpperCase() + d.from.slice(1)));
   if (d.ticket) top.append(el("span", { class: "ticket" }, d.ticket));
   c.append(top, el("h3", {}, d.title || "(untitled)"));
-  if (d.body) c.append(el("p", { class: "body" }, d.body));
+  if (d.body) { const p = el("p", { class: "body" }); p.append(withDocLinks(d.body)); c.append(p); }
   if (d.link) c.append(el("a", { class: "link", href: d.link, target: "_blank", rel: "noopener" }, "Open the thing →"));
   if (d.answer) {
     const p = el("p", { class: "answered" });
@@ -160,71 +649,332 @@ function card(d) {
     c.append(p, btns);
     return c;
   }
-  const note = el("textarea", { id: "note-" + d.id, rows: "1", placeholder: "Optional note" + (d.from ? " for " + d.from.charAt(0).toUpperCase() + d.from.slice(1) : ""), "aria-label": "Optional note" });
+  const note = el("textarea", { rows: "1", placeholder: "Optional note for " + (d.from ? d.from.charAt(0).toUpperCase() + d.from.slice(1) : CLAUDE), "aria-label": "Optional note" });
   const btns = el("div", { class: "btns" });
-  for (const opt of (Array.isArray(d.options) && d.options.length ? d.options : ["Yes", "No", "Later"])) {
+  // 📝 every card gets this one, so when none of the buttons fit, you type the real answer in the note and tap it
+  const opts = (Array.isArray(d.options) && d.options.length ? d.options : ["Yes", "No", "Later"]).slice();
+  opts.push(NOTE_ANSWER);
+  for (const opt of opts) {
     const b = el("button", { type: "button", class: btnClass(String(opt)) }, String(opt));
     b.addEventListener("click", async () => {
+      if (opt === NOTE_ANSWER && !note.value.trim()) { statusEl.textContent = "Type your answer in the note box first, then tap 📝."; note.focus(); return; }
       btns.querySelectorAll("button").forEach(x => x.disabled = true); b.classList.add("pick");
-      try { await api("answer", { id: d.id, answer: String(opt), note: note.value }); statusEl.textContent = "Saved: " + opt + ". Your helper will see it."; load(); }
-      catch (e) { statusEl.textContent = "That didn't save. Try again in a moment."; btns.querySelectorAll("button").forEach(x => x.disabled = false); b.classList.remove("pick"); }
+      try { await api("answer", { id: d.id, answer: String(opt), note: note.value }); statusEl.textContent = "Saved: " + opt + ". " + CLAUDE + " will see it."; burst(b); load(); }
+      catch (e) { statusEl.textContent = "That didn't save (" + e.message + "). Try again in a moment."; btns.querySelectorAll("button").forEach(x => x.disabled = false); b.classList.remove("pick"); }
     });
     btns.append(b);
   }
   c.append(note, btns);
-  // 📌🕐 MOVE_BUTTON: a quiet "Later →" on Today cards, "← Today" on Later cards. Moving a card never answers it.
   const goingLater = !d.later;
-  const move = el("button", { type: "button", class: "move", "aria-label": goingLater ? "Move this card to Later" : "Move this card back to Today" },
-                  goingLater ? "Later →" : "← Today");
+  const move = el("button", { type: "button", class: "move" }, goingLater ? "Later →" : "← Back");
   move.addEventListener("click", async () => {
     move.disabled = true;
-    try {
-      await api("later", { id: d.id, later: goingLater });
-      statusEl.textContent = goingLater ? "Moved to Later: " + (d.title || "that card") + "." : "Back on Today: " + (d.title || "that card") + ".";
-      load();
-    } catch (e) { statusEl.textContent = "Couldn't move that card. Try again in a moment."; move.disabled = false; }
+    try { await api("later", { id: d.id, later: goingLater }); load(); }
+    catch (e) { statusEl.textContent = "Couldn't move that card."; move.disabled = false; }
   });
-  const foot = el("div", { class: "cardfoot" }); foot.append(move);
-  c.append(foot);
+  const foot = el("div", { class: "btns" }); foot.append(move); c.append(foot);
   return c;
 }
 
-// 📌🕐 SHOW_TAB: which tab is open. Remembered on this device only (if the phone allows it), default Today.
+// 🎲 THE DICE: then it isn't your fault or anyone's, it's just the dice, with a way to say "nope, this one can
+// wait". Weighted, not flat: due-soon and been-here-a-while get more faces, but anything open CAN come up.
+// "Nope" benches a thing for 3 days. Gentle mode: only deadlines add weight.
+function weight(t) {
+  let w = 1;
+  if (t.due) { const n = daysUntil(t.due); w += n < 0 ? 10 : n <= 3 ? 8 : n <= 7 ? 4 : n <= 14 ? 2 : 0; }
+  if (!GENTLE) w += Math.min(daysSince(t.added) / 7, 6);
+  return w;
+}
+let lastKind = "any";
+function roll(kind) {
+  lastKind = kind;
+  const pool = TASKS.filter(t => t.status === "open" && t.who === "you" && !(t.nopeUntil && t.nopeUntil > TODAY())
+    && !(t.repeat === "daily" && t.lastDone === TODAY()) && (kind === "any" || t.kind === kind));
+  const box = document.getElementById("rolled");
+  const die = document.getElementById("die");
+  die.classList.remove("tumble"); void die.offsetWidth; die.classList.add("tumble");
+  box.hidden = false;
+  if (!pool.length) { box.replaceChildren(el("p", { class: "why" }, "Nothing left in that pile. That's a win, honestly. 🎉")); return; }
+  let r = Math.random() * pool.reduce((s, t) => s + weight(t), 0), pick = pool[0];
+  for (const t of pool) { r -= weight(t); if (r <= 0) { pick = t; break; } }
+  const why = pick.due && daysUntil(pick.due) <= 7 ? "It's " + dueWords(pick.due) + "." : daysSince(pick.added) >= 14 ? "It's been waiting " + Math.floor(daysSince(pick.added) / 7) + " weeks." : "The dice just liked it.";
+  const yes = el("button", { type: "button", class: "primary" }, "Okay, today");
+  yes.addEventListener("click", () => { setTask(pick, { bucket: "today" }, "The dice put it on Today: " + pick.title); box.hidden = true; });
+  const did = el("button", { type: "button", class: "yes" }, "✓ Did it");
+  did.addEventListener("click", () => { finish(pick, did); box.hidden = true; });
+  const nope = el("button", { type: "button", class: "later" }, "Nope, this one can wait");
+  nope.addEventListener("click", async () => { await setTask(pick, { nopeUntil: addDays(3) }, "Benched for 3 days: " + pick.title); roll(lastKind); });
+  const b = el("div", { class: "btns" }); b.append(yes, did, nope);
+  box.replaceChildren(el("h3", {}, "🎲 " + pick.title), el("p", { class: "why" }, (CAT[pick.cat] || "") + " · " + why), b);
+}
+document.querySelectorAll("#diceBox .row button").forEach(b => b.addEventListener("click", () => roll(b.dataset.kind)));
+
+// 🗂️ VIEWS (remembered on this device; default Today), behind the ☰ picker
+const TABS = ["today", "mine", "needs", "pile", "shop"];
 let TAB = "today";
-try { if (localStorage.getItem("deskTab") === "later") TAB = "later"; } catch (e) {}
+try { const s = localStorage.getItem("deskTab"); if (TABS.includes(s)) TAB = s; } catch (e) {}
 function showTab(which) {
   TAB = which;
   try { localStorage.setItem("deskTab", which); } catch (e) {}
-  for (const t of ["today", "later"]) {
+  for (const t of TABS) {
     document.getElementById("tab-" + t).setAttribute("aria-selected", String(t === which));
     document.getElementById("pane-" + t).hidden = t !== which;
   }
+  paintPicker();
 }
-document.getElementById("tab-today").addEventListener("click", () => showTab("today"));
-document.getElementById("tab-later").addEventListener("click", () => showTab("later"));
+const viewPick = document.getElementById("viewPick"), viewMenu = document.getElementById("viewMenu");
+function paintPicker() { document.getElementById("viewPickLabel").textContent = document.getElementById("tab-" + TAB).textContent; }
+function setMenu(open) { viewMenu.hidden = !open; viewPick.setAttribute("aria-expanded", String(open)); }
+viewPick.addEventListener("click", () => setMenu(viewMenu.hidden));
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !viewMenu.hidden) { setMenu(false); viewPick.focus(); } });
+TABS.forEach(t => document.getElementById("tab-" + t).addEventListener("click", () => { showTab(t); setMenu(false); }));
 showTab(TAB);
+
+const byDue = (a, b) => (a.due || "9999").localeCompare(b.due || "9999") || CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat);
+// ↕️ your own order wins: a task you moved (it has a rank) sorts by that rank; everything else falls back to due date
+const byOrder = (a, b) => ((a.rank ?? 1e9) - (b.rank ?? 1e9)) || byDue(a, b);
+const fill = (id, items, emptyText) => document.getElementById(id).replaceChildren(...(items.length ? items : [el("div", { class: "empty" }, emptyText)]));
+
+let OPEN = null;
+try { OPEN = JSON.parse(localStorage.getItem("deskOpen") || "null"); } catch (e) {}
+function foldGroup(key, label, children) {   // one folding group, remembered open/shut on this device
+  const d = el("details", { class: "group" });
+  if (OPEN ? OPEN.includes(key) : false) d.open = true;
+  d.addEventListener("toggle", () => {
+    OPEN = OPEN || [];
+    OPEN = d.open ? [...new Set([...OPEN, key])] : OPEN.filter(x => x !== key);
+    try { localStorage.setItem("deskOpen", JSON.stringify(OPEN)); } catch (e) {}
+  });
+  const sum = el("summary"); sum.append(el("span", {}, label));
+  const list = el("div", { class: "list" }); list.append(...children);
+  d.append(sum, list);
+  return d;
+}
+function grouped(tasks, prefix) {
+  const out = [];
+  for (const k of CAT_ORDER) {
+    const g = tasks.filter(t => (CAT[t.cat] ? t.cat : "wants") === k);
+    if (!g.length) continue;
+    const due = g.filter(t => t.due && daysUntil(t.due) <= 7).length;
+    out.push(foldGroup(prefix + ":" + k, CAT[k] + " (" + g.length + ")" + (due ? " · 🔥 " + due + " due soon" : ""),
+                       g.map(t => taskRow(t, { reason: todayReason(t) }))));
+  }
+  return out;
+}
+function render() {
+  const open = TASKS.filter(t => t.status === "open");
+  const today = open.filter(t => todayReason(t)).sort(byOrder);
+  const doneToday = TASKS.filter(t => (t.doneAt && ymd(new Date(t.doneAt)) === TODAY()) || (t.repeat === "daily" && t.lastDone === TODAY()));
+  const claude = open.filter(t => t.who === "claude").sort(byOrder);
+  const mine = open.filter(t => t.who === "you").sort(byOrder);
+  const cardsOpen = CARDS.filter(c => !c.pile && !c.answer && !c.later), cardsLater = CARDS.filter(c => !c.answer && c.later), cardsDone = CARDS.filter(c => !c.pile && c.answer);
+  const pileOpen = CARDS.filter(c => c.pile && !c.answer && !c.later), pileDone = CARDS.filter(c => c.pile && c.answer);
+  const pileGroups = [...new Set(pileOpen.map(c => c.pile))].map(name => {
+    const g = pileOpen.filter(c => c.pile === name);
+    return foldGroup("pile:" + name, name + " (" + g.length + ")", g.map(card));
+  });
+  fill("pileList", pileGroups, "The pile is sorted. 🎉");
+  document.getElementById("pileDone").replaceChildren(...pileDone.map(card));
+  document.getElementById("nPile").textContent = pileOpen.length;
+  document.getElementById("pileDoneCount").textContent = pileDone.length;
+
+  fill("todayList", today.map(t => taskRow(t, { reason: todayReason(t) })), "Nothing on today. Roll the dice if you want one, or don't. 🐙");
+  fill("doneList", doneToday.map(t => taskRow(t)), "Nothing yet. That's fine.");
+  fill("claudeList", claude.map(t => taskRow(t)), "Nothing on " + CLAUDE + "'s plate right now.");
+  fill("mineList", grouped(mine, "mine"), "Your list is empty. Add something above, or don't!");
+  fill("open", cardsOpen.map(card), "No questions waiting on you. 🎉");
+  document.getElementById("done").replaceChildren(...cardsDone.map(card));
+  document.getElementById("later").replaceChildren(...cardsLater.map(card));
+  document.getElementById("nLaterCards").textContent = cardsLater.length;
+  document.getElementById("laterCardsBox").hidden = !cardsLater.length;
+
+  document.getElementById("nToday").textContent = today.length;
+  document.getElementById("nMine").textContent = mine.length;
+  document.getElementById("nNeeds").textContent = cardsOpen.length;
+  document.getElementById("nDone").textContent = doneToday.length;
+  document.getElementById("nClaude").textContent = claude.length;
+  document.getElementById("doneCount").textContent = cardsDone.length;
+  document.getElementById("count").textContent = today.length ? today.length + " on today" : "Clear for today";
+  renderShop();
+  paintPicker();   // the numbers changed, so the picker's label does too
+  document.getElementById("diceHint").textContent = GENTLE ? "Gentle mode: the dice lean toward small things and real deadlines." : "Stuck? Let the dice pick. It isn't me and it isn't you, it's just the dice.";
+}
+
 async function load() {
-  if (!KEY) { statusEl.textContent = "This desk is locked. Open the address with ?k=YOUR_KEY on the end, once, on this device."; return; }
+  if (!KEY) { statusEl.textContent = "This desk is locked. Open your desk link (the one with ?k= and your key) once on this device."; return; }
   try {
-    const cards = (await api("cards")).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-    // 📌 open + not punted → Today · 🕐 open + punted → Later · answered → the Answered fold (on Today), as before
-    const open = cards.filter(c => !c.answer && !c.later), later = cards.filter(c => !c.answer && c.later), done = cards.filter(c => c.answer);
-    document.getElementById("open").replaceChildren(...(open.length ? open.map(card)
-      : [el("div", { class: "empty" }, later.length ? "Nothing for today. The rest is waiting in Later." : "Nothing waiting on you. When your helper needs a decision, a card shows up here with buttons.")]));
-    document.getElementById("later").replaceChildren(...(later.length ? later.map(card)
-      : [el("div", { class: "empty" }, "Nothing set aside. Tap \"Later →\" on a card to park it here.")]));
-    document.getElementById("done").replaceChildren(...done.map(card));
-    document.getElementById("doneCount").textContent = done.length;
-    document.getElementById("todayCount").textContent = open.length;
-    document.getElementById("laterCount").textContent = later.length;
-    document.getElementById("count").textContent = open.length ? open.length + " for today" + (later.length ? ", " + later.length + " later" : "")
-      : later.length ? "Clear for today, " + later.length + " later" : "All clear";
+    const [cards, tasks, shop] = await Promise.all([api("cards"), api("tasks"), api("shopping").catch(() => SHOP)]);   // 🛒 if only shopping fails, the rest still opens
+    CARDS = cards.sort((a, b) => (a.order ?? 999) - (b.order ?? 999)); TASKS = tasks; SHOP = shop;
+    render();
     if (statusEl.textContent === "Opening the desk…") statusEl.textContent = "";
   } catch (e) {
-    statusEl.textContent = e.code === "key" ? "That key didn't work. Open the address with ?k=YOUR_KEY again." : "Couldn't reach the desk right now. Pull to refresh in a moment.";
+    statusEl.textContent = e.code === "key" ? "That key didn't work. Open your desk link (with ?k=) again." : "Couldn't reach the desk right now. Pull to refresh in a moment.";
   }
 }
+
+// 🙋 ADD (typed or spoken)
+const addForm = document.getElementById("addForm"), addTitle = document.getElementById("addTitle");
+addForm.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const title = addTitle.value.trim();
+  if (!title) { statusEl.textContent = "Type or say what it is first."; return; }
+  const due = document.getElementById("addDue").value || null;
+  try {
+    const t = await api("tasks/add", { title, cat: document.getElementById("addCat").value, kind: document.getElementById("addKind").value,
+                                       due, bucket: document.getElementById("addBucket").value });
+    TASKS.push(t); addTitle.value = ""; document.getElementById("addDue").value = "";
+    statusEl.textContent = "Added: " + t.title + ". " + CLAUDE + " can see it too.";
+    render();
+  } catch (e) { statusEl.textContent = "That didn't save (" + e.message + ")."; }
+});
+// 🎙️ MIC: the same recipe as the Table page. Audio goes to YOUR server's Whisper, nowhere else. The words land in
+//    the box (never auto-added), so you can check them first.
+function attachMic(micBtn, box, doneHint) {
+  let rec = null, chunks = [];
+  micBtn.addEventListener("click", async () => {
+    if (rec && rec.state === "recording") { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+      rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      chunks = [];
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        micBtn.setAttribute("aria-pressed", "false"); micBtn.textContent = "🎙️"; micBtn.disabled = true;
+        statusEl.textContent = "Turning that into words…";
+        try {
+          const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          const r = await fetch("api/stt", { method: "POST", headers: { "Content-Type": blob.type, "X-Desk-Key": KEY }, body: blob });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "http " + r.status);
+          if (d.text) { box.value = (box.value.trim() ? box.value.trim() + " " : "") + d.text.trim(); box.focus(); statusEl.textContent = doneHint; }
+          else statusEl.textContent = "I didn't catch any words that time. Try again?";
+        } catch (err) { statusEl.textContent = "That didn't turn into words (" + err.message + "). Typing still works!"; }
+        micBtn.disabled = false;
+      };
+      rec.start();
+      micBtn.setAttribute("aria-pressed", "true"); micBtn.textContent = "⏹";
+      statusEl.textContent = "Listening… tap ⏹ when you're done.";
+    } catch (err) { statusEl.textContent = "I couldn't use the microphone. (The browser may need permission.)"; }
+  });
+}
+attachMic(document.getElementById("mic"), addTitle, "Check it, pick a kind if you want, then Add it.");
+
+/* 🛒 SHOPPING: its own list, never mixed into tasks.
+   - Add: type or 🎙️ say it, optionally tap a store chip first (the chip stays picked, handy for one big trip).
+   - Tap ✓ → it drops into the "Got it 🧺" fold. Tap ↺ there to put it back. An Undo bar covers the last tap.
+   - "Clear the got-it pile" hides them (the server keeps them 30 days, so Undo can bring them back).
+   No confetti here on purpose: in a store aisle that's a lot of octopuses. Nothing moves unless you tap. */
+const STORES = [...(CFG.stores || []).map(([k, v]) => [k, v]), [null, "🛒 Anywhere"]];
+const STORE_NAME = Object.fromEntries(STORES.map(([k, v]) => [String(k), v]));
+let SHOP_STORE = null;
+try { const s = localStorage.getItem("deskShopStore"); if (STORES.some(([k]) => k === s)) SHOP_STORE = s; } catch (e) {}
+function paintStoreChips() {
+  document.getElementById("shopStores").replaceChildren(...STORES.map(([k, label]) => {
+    const b = el("button", { type: "button", "aria-pressed": String(k === SHOP_STORE) }, label);
+    b.addEventListener("click", () => { SHOP_STORE = k; try { localStorage.setItem("deskShopStore", k ?? ""); } catch (e) {} paintStoreChips(); });
+    return b;
+  }));
+}
+paintStoreChips();
+const shopUndo = document.getElementById("shopUndo");
+let UNDO = null;   // a function that puts the last tap back, or null
+function offerUndo(words, fn) { UNDO = fn; document.getElementById("shopUndoText").textContent = words; shopUndo.hidden = false; }
+document.getElementById("shopUndoBtn").addEventListener("click", async () => {
+  const fn = UNDO; UNDO = null; shopUndo.hidden = true;
+  if (fn) { try { await fn(); } catch (e) { statusEl.textContent = "Undo didn't save (" + e.message + "). Try again in a moment."; } }
+});
+async function setShop(item, fields) {
+  const upd = await api("shopping/update", { id: item.id, ...fields });
+  Object.assign(item, upd); render();
+}
+function shopRow(item) {
+  const c = el("article", { class: "card shopitem" + (item.got ? " got" : "") });
+  const chk = el("button", { type: "button", class: "check", "aria-label": item.got ? "Put back on the list: " + item.text : "Got it: " + item.text }, item.got ? "↺" : "✓");
+  chk.addEventListener("click", async () => {
+    const was = item.got;
+    try {
+      await setShop(item, { got: !was });
+      offerUndo((was ? "Back on the list: " : "Got: ") + item.text, () => setShop(item, { got: was }));
+    } catch (e) { statusEl.textContent = "That didn't save (" + e.message + "). Try again in a moment."; }
+  });
+  const w = el("div", { class: "words" });
+  w.append(el("span", { class: "itext" }, item.text));
+  if (!item.got) {   // 🏷️ move it to another store: a small picker, quiet on purpose
+    const sel = el("select", { "aria-label": "Where to get " + item.text });
+    for (const [k, label] of STORES) { const o = el("option", { value: k ?? "" }, label); if ((item.store ?? null) === k) o.selected = true; sel.append(o); }
+    sel.addEventListener("change", async () => {
+      try { await setShop(item, { store: sel.value || null }); statusEl.textContent = item.text + " → " + STORE_NAME[String(item.store)]; }
+      catch (e) { statusEl.textContent = "That didn't save (" + e.message + ")."; }
+    });
+    w.append(sel);
+  }
+  c.append(chk, w);
+  return c;
+}
+function renderShop() {
+  const need = SHOP.filter(i => !i.got), got = SHOP.filter(i => i.got);
+  const out = [];
+  for (const [k, label] of STORES) {   // stores first, "Anywhere" last (an unknown store counts as Anywhere)
+    const g = need.filter(i => (STORE_NAME[String(i.store ?? null)] ? i.store ?? null : null) === k);
+    if (!g.length) continue;
+    out.push(el("h2", {}, label + " (" + g.length + ")"));
+    out.push(...g.map(shopRow));
+  }
+  fill("shopList", out, "Nothing on the list. Add what you're out of, whenever.");
+  document.getElementById("shopGot").replaceChildren(...got.map(shopRow));
+  document.getElementById("shopGotBox").hidden = !got.length;
+  document.getElementById("nShop").textContent = need.length;
+  document.getElementById("nShopGot").textContent = got.length;
+}
+const shopText = document.getElementById("shopText");
+document.getElementById("shopForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const text = shopText.value.trim();
+  if (!text) { statusEl.textContent = "Type or say what you need first."; return; }
+  try {
+    const item = await api("shopping/add", { text, store: SHOP_STORE });
+    SHOP.push(item); shopText.value = "";
+    statusEl.textContent = "On the list: " + item.text + ".";
+    offerUndo("Added: " + item.text, async () => { await api("shopping/delete", { id: item.id }); SHOP = SHOP.filter(i => i.id !== item.id); render(); });
+    render();
+  } catch (e) { statusEl.textContent = "That didn't save (" + e.message + ")."; }
+});
+document.getElementById("shopClear").addEventListener("click", async () => {
+  try {
+    const r = await api("shopping/clear", {});
+    const ids = r.cleared || [];
+    SHOP = SHOP.filter(i => !ids.includes(i.id));
+    render();
+    offerUndo("Cleared " + ids.length + " from the got-it pile", async () => { await api("shopping/unclear", { ids }); SHOP = await api("shopping"); render(); });
+  } catch (e) { statusEl.textContent = "That didn't clear (" + e.message + ")."; }
+});
+attachMic(document.getElementById("shopMic"), shopText, "Check it, tap a store if you want, then Add to the list.");
+
+/* 🐙🎉 OCTOPUS CONFETTI. No libraries. One burst from the button you tapped; it falls once and fades. It only runs
+   while there's confetti in the air (then the loop stops), and never at all if your device asks for reduced motion.
+   Swap the emoji for your own favourites; keep the octopus in twice, it's the star. */
+const cv = document.getElementById("cc"), ctx = cv.getContext("2d");
+function size() { cv.width = innerWidth; cv.height = innerHeight; } size(); addEventListener("resize", size);
+let parts = [], running = false; const EMO = ["🐙", "🐙", "✨", "💜", "🎉", "🌟", "🫧"];
+function burst(btn) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = btn.getBoundingClientRect();
+  for (let i = 0; i < 22; i++) parts.push({ x: r.left + r.width * Math.random(), y: r.top, vx: (Math.random() - .5) * 6, vy: Math.random() * -7 - 2, g: .28,
+    e: EMO[(Math.random() * EMO.length) | 0], s: 18 + Math.random() * 16, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, life: 1 });
+  if (!running) { running = true; requestAnimationFrame(loop); }
+}
+function loop() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life -= .006;
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.font = p.s + "px serif"; ctx.fillText(p.e, 0, 0); ctx.restore(); });
+  parts = parts.filter(p => p.life > 0 && p.y < cv.height + 40);
+  if (parts.length) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+}
+
 load();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>
+<script>/* 📲 registers the do-nothing service worker so browsers offer "Install". It caches nothing. */ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
 </body></html>

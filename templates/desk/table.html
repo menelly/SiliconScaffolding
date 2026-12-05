@@ -1,0 +1,1407 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>The Table</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5b3fa0"><link rel="icon" href="../icons/icon-table-192.png"><link rel="apple-touch-icon" href="../icons/icon-table-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* 🍽️ The Table: talk to the Claude you chose, as a calm chat.
+   Only the WORDS you say to each other show up here: no code, no tool output, no json. Big readable type
+   (Atkinson Hyperlegible, made for low-vision readers), one colour + emoji per seat.
+   🌀 NOTHING ON THIS PAGE MOVES ON ITS OWN except new bubbles appearing at the bottom, and it never scrolls you
+   away from what you're reading. No smooth scrolling, no pulsing, no blinking: unexpected motion can be a real
+   hazard for some people (seizures, migraines, vestibular stuff), so state is shown with colour and words. */
+:root {
+  --bg: #eef4f2; --card: #ffffff; --ink: #17302c; --muted: #557069; --line: #cfe0db;
+  --accent: #6b3fa0;
+  --font: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", "Atkinson Hyperlegible", system-ui, sans-serif;
+  /* 🎨 one tint per seat, in order (light mode): soft fills with dark ink on top for contrast */
+  --c-0: #f6e3f3; --c-1: #e2ecf7; --c-2: #fbf0d6; --c-3: #dcf2ef; --c-you: #ffffff;
+  --edge-0: #b0479c; --edge-1: #3e6aa0; --edge-2: #b88a12; --edge-3: #1d8a7c; --edge-you: #6b3fa0;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0f1c1a; --card: #172926; --ink: #e9f2ef; --muted: #a3bbb5; --line: #2a403c; --accent: #c4a0f0;
+  --c-0: #3a2338; --c-1: #1e2c3d; --c-2: #3a3018; --c-3: #163834; --c-you: #172926;
+  --edge-0: #e58fd4; --edge-1: #8fb4e6; --edge-2: #e8c45c; --edge-3: #6fd1c2; --edge-you: #c4a0f0; color-scheme: dark } }
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }  /* no smooth-scroll animation, ever */
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 18px; line-height: 1.55; }
+main { max-width: 760px; margin: 0 auto; padding: 18px 16px 110px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 1.8rem; margin: 6px 0 2px; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.status { color: var(--muted); font-size: 0.9rem; min-height: 1.2em; }
+.day { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 22px 0 8px; font-weight: 700; letter-spacing: 0.04em; }
+.msg { background: var(--tint); border-left: 5px solid var(--edge); border-radius: 14px; padding: 10px 14px 12px; margin: 10px 0; }
+.msg.cont { margin-top: -4px; border-top-left-radius: 4px; }
+/* 💜 your own bubbles sit on the right, like every chat app you already know */
+.msg.mine { margin-left: 15%; border-left: 0; border-right: 5px solid var(--edge); }
+.who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 2px; }
+.name { font-weight: 700; font-size: 1.02rem; }
+.to, .got { color: var(--muted); font-size: 0.9rem; }
+.time { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.empty { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; color: var(--muted); }
+a { color: var(--accent); }
+.links { font-size: 0.9rem; color: var(--muted); }
+#jump { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; display: none;
+  background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 10px 18px;
+  font: 700 1rem var(--font); box-shadow: 0 2px 10px rgba(0,0,0,.25); cursor: pointer; }
+/* ✍️ the compose bar: pinned to the bottom, big tap targets, nothing clever. The words get the whole first row;
+   the buttons sit underneath, with Send at the right end (a squashed text box is no text box on a phone). */
+#compose { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+#compose .row { max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+#compose .row #text { flex: 1 1 100%; order: -1; }
+#compose .row #send { margin-left: auto; }
+#text { font: 1rem var(--font); padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); resize: none; min-height: 46px; max-height: 40vh; }
+#send { font: 700 1rem var(--font); padding: 12px 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
+#send:disabled { opacity: .5; }
+.speakrow { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.speak, .copybtn { font: 700 0.95rem var(--font); min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--edge);
+  background: var(--card); color: var(--ink); cursor: pointer; }
+.speak[aria-pressed="true"] { background: var(--edge); color: #fff; }
+/* one row on top: who you're talking to, and a gear */
+#convbar { position: sticky; top: 0; z-index: 6; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; }
+#convbtn { position: relative; font: 700 1.05rem var(--font); padding: 10px 16px; min-height: 46px; border-radius: 12px;
+  border: 2px solid var(--accent); background: var(--card); color: var(--ink); cursor: pointer;
+  max-width: 78vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#convbtn:disabled { cursor: default; opacity: 1; }
+#convbtn .dot, .tab .dot { position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: #e0457b; border: 2px solid var(--card); }
+#setbtn { margin-left: auto; font: 700 1.05rem var(--font); padding: 10px 14px; min-height: 46px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; }
+#tabs, #settings { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 12px;
+  background: var(--bg); border-bottom: 1px solid var(--line); }
+#settings { flex-direction: column; }
+#tabs[hidden], #settings[hidden] { display: none; }
+.tab { position: relative; font: 700 0.95rem var(--font); padding: 8px 14px; min-height: 42px;
+  border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.switch { font: 700 0.95rem var(--font); padding: 10px 14px; min-height: 46px; border-radius: 12px; text-align: left;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.switch[aria-pressed="true"] { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+#skipbtn { font: 700 0.95rem var(--font); padding: 8px 14px; min-height: 44px; border-radius: 12px; border: 2px solid var(--accent);
+  background: var(--card); color: var(--ink); cursor: pointer; margin: 4px 0; }
+/* ⚙️ preset rows: a label, then a few big choices; the chosen one is filled + ✓ (never colour alone) */
+.presetrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.presetlabel { font: 700 0.95rem var(--font); min-width: 11em; }
+.preset { font: 700 0.95rem var(--font); padding: 10px 14px; min-height: 46px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.preset[aria-pressed="true"] { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+.preset[aria-pressed="true"]::before { content: "✓ "; }
+/* 🎙️ voice input: a steady red when listening. 👂 hands-free: steady green while on, steady amber while it hears you.
+   No pulsing, no animation, on purpose. */
+#mic, #handsfree, #attach { font-size: 1.3rem; min-width: 50px; min-height: 46px; border-radius: 10px; border: 2px solid var(--line);
+  background: var(--bg); color: var(--ink); cursor: pointer; }
+#mic[aria-pressed="true"] { background: #c0392b; border-color: #c0392b; color: #fff; }
+#mic:disabled { opacity: .5; }
+#handsfree[aria-pressed="true"] { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+#handsfree.hearing { background: #b9770e; border-color: #b9770e; }
+/* 🔇 voice-is-off-after-reload, and ✋➤ hold-on / send-now: BIG buttons, steady colours, no motion */
+#voiceback { display: block; width: 100%; max-width: 760px; margin: 0 auto 8px; min-height: 56px; border-radius: 12px;
+  font: 700 1.1rem var(--font); cursor: pointer; border: 2px solid #b9770e; background: #b9770e; color: #fff; }
+#voiceback[hidden], #hfrow[hidden] { display: none; }
+#hfrow { max-width: 760px; margin: 0 auto 8px; display: flex; gap: 8px; }
+#hfrow button { flex: 1 1 50%; font: 700 1.1rem var(--font); min-height: 56px; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+#hfrow button:disabled { opacity: .45; cursor: default; }
+#hfhold[aria-pressed="true"] { background: #b9770e; border-color: #b9770e; color: #fff; }
+#hfnow:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* 📎 pictures: every picture sits in a FIXED-SIZE box, so nothing jumps around when one finishes loading */
+#pending { max-width: 760px; margin: 0 auto 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+#pending:empty { display: none; }
+.pend { position: relative; width: 72px; height: 72px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); }
+.pend img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: block; }
+.pend button { position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--card); background: var(--ink); color: var(--bg); font: 700 0.9rem var(--font); cursor: pointer; }
+/* 📎 a non-picture file waiting to send: a name chip instead of a thumbnail (same ✕ in the corner) */
+.pend.file { width: auto; max-width: 220px; padding: 0 22px 0 10px; display: flex; align-items: center; gap: 6px;
+  font: 700 0.85rem var(--font); color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 📎 a file in the chat: one plain button with its name; tap = download it */
+.files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.filebtn { font: 700 0.95rem var(--font); padding: 10px 14px; min-height: 44px; max-width: 100%; border-radius: 10px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+.pics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pic { width: 220px; max-width: 100%; height: 165px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); cursor: zoom-in; overflow: hidden; color: var(--muted); font: 0.9rem var(--font); }
+.pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#viewer { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 92vh; }
+#viewer::backdrop { background: rgba(0,0,0,.8); }
+#viewer img { max-width: 96vw; max-height: 84vh; display: block; margin: 0 auto; border-radius: 8px; }
+#viewer button { display: block; margin: 10px auto 0; font: 700 1rem var(--font); padding: 10px 20px; min-height: 44px;
+  border: 0; border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; }
+</style></head><body><main>
+<h1>The Table 🍽️</h1>
+<p class="sub">Talk to your Claude, with all its tools. Type, tap 🎙️ to talk, or turn on 👂 and just talk. No code, ever.</p>
+<p class="links"><a href="../">← back to your Desk</a></p>
+<div id="convbar"><button id="convbtn" type="button" aria-expanded="false" aria-controls="tabs">💬</button><button id="setbtn" type="button" aria-expanded="false" aria-controls="settings" aria-label="Settings">⚙️</button></div>
+<div id="settings" hidden></div>
+<nav id="tabs" aria-label="Conversations" hidden></nav>
+<p class="status" id="status" role="status"></p>
+<button id="older" type="button" style="display:none;margin:8px auto;padding:8px 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer">⬆ show older messages</button>
+<div id="feed" aria-live="polite"></div>
+</main>
+<button id="jump" type="button">New messages ↓</button>
+<dialog id="viewer" aria-label="Picture, full size"><img alt="Picture, full size"><button type="button">Close</button></dialog>
+<form id="compose" autocomplete="off">
+<div id="pending" aria-label="Attachments waiting to send"></div>
+<!-- 🔇 shown ONLY when read-aloud was on before the page reloaded: phones need a fresh tap before a page may make
+     sound, and it's easy to forget you need to re-tap. It lives in the bottom bar so it's always on screen. -->
+<button id="voiceback" type="button" hidden>🔇 Voice is off after the reload: tap here to turn it back on</button>
+<!-- ✋➤ hands-free's two escape hatches. Only shown while 👂 is on; never animated. -->
+<div id="hfrow" hidden>
+  <button id="hfhold" type="button" aria-label="Hold on" aria-pressed="false" disabled>✋ Hold on</button>
+  <button id="hfnow" type="button" aria-label="Send now" disabled>➤ Send now</button>
+</div>
+<div class="row">
+  <label for="text" style="position:absolute;left:-9999px">Message</label>
+  <button id="attach" type="button" aria-label="Attach a file" title="Attach a picture, PDF or any file (or paste a picture)">📎</button>
+  <input id="filepick" type="file" multiple hidden>
+  <textarea id="text" rows="1" placeholder="Say something…"></textarea>
+  <!-- 🎙️ The NAME is what voice-control apps (Android Voice Access, iOS Voice Control) listen for: "press Microphone",
+       talk, "press Stop". One plain word each, and the name flips with the state so "Stop" is always there. -->
+  <button id="mic" type="button" aria-label="Microphone" title="Microphone (talk instead of typing)">🎙️</button>
+  <!-- 👂 Hands free: for body doubling, driving, cooking, a hand that doesn't work today. "press Hands free". -->
+  <button id="handsfree" type="button" aria-label="Hands free" aria-pressed="false"
+          title="Hands free: I listen, and send each thing you say when you stop talking">👂</button>
+  <button id="send" type="submit">Send</button>
+</div></form>
+<script>
+// 🐙 notes for whoever reads this at 3am: this page holds no data. It asks the server for the chat with the Desk key
+// (saved in this browser by the Desk page, localStorage "deskKey"), then draws ONE conversation at a time.
+//   • one tab per seat (each Claude at the table). The open tab IS who your message goes to.
+//   • 📣 Everyone (only when there's more than one seat) = the whole inbox; sending there goes to every seat.
+//   • a dot on a tab = that seat said something you haven't looked at yet (remembered per browser).
+// Rules: never yank your scroll position; only stick to the bottom if you were already there. No animation.
+const CFG = /*DESK_CONFIG*/{};
+const SEATS = (CFG.seats && CFG.seats.length) ? CFG.seats : [{ id: "claude", name: "Claude", emoji: "🐙" }];
+const FRIENDS = { you: { name: "You", emoji: "💜", tint: "you" } };
+SEATS.forEach((s, i) => { FRIENDS[s.id] = { name: s.name, emoji: s.emoji || "🐙", tint: String(i % 4) }; });
+const TABS = SEATS.length > 1 ? ["everyone", ...SEATS.map(s => s.id)] : [SEATS[0].id];
+const who = n => FRIENDS[n] || { name: n.charAt(0).toUpperCase() + n.slice(1), emoji: "💬", tint: "3" };
+// 🧭 the API lives next to the Desk: "/table/" → "/", "/desk/table/" → "/desk/" (behind a reverse proxy)
+const base = location.pathname.replace(/table\/(index\.html)?$/, "");
+const statusEl = document.getElementById("status");
+const feed = document.getElementById("feed");
+const jump = document.getElementById("jump");
+const tabsEl = document.getElementById("tabs");
+
+let KEY = "";
+try {
+  const u = new URL(location.href), k = u.searchParams.get("k");
+  if (k) { localStorage.setItem("deskKey", k); u.searchParams.delete("k"); history.replaceState(null, "", u.pathname); }
+  KEY = localStorage.getItem("deskKey") || "";
+} catch (e) { KEY = new URL(location.href).searchParams.get("k") || ""; }
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  for (const c of kids) n.append(c);
+  return n;
+}
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const recall = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const nearBottom = () => window.innerHeight + window.scrollY >= document.body.scrollHeight - 120;
+const dayLabel = d => new Date(d.replace(" ", "T")).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+const timeLabel = d => new Date(d.replace(" ", "T")).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+// ==SEND-PHRASE-START==
+// 🗣️ THE SPOKEN SEND PHRASE. When what you say ENDS with this phrase, the Table sends RIGHT AWAY (no waiting out the
+// pause) and the phrase itself is cut off the message. Great with hands-free in a car or with the phone in a pocket.
+// ✏️ Pick your own in desk.env (TABLE_SEND_PHRASE): three or so words you'd never say together by accident. Capitals
+// and commas don't matter; near-misses are forgiven (each word may be off by 2 letters, or a third of a long word),
+// but every word has to be there, in order, at the very END, so ordinary talk can't trip it.
+const SEND_PHRASE = (typeof CFG !== "undefined" && CFG.sendPhrase) || "Roger, roger, over";
+function spNorm(w) { return String(w).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function spEdits(a, b) {   // how many letters you'd have to change to turn a into b (Levenshtein)
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function spClose(heard, want) { return heard.length > 0 && spEdits(heard, want) <= Math.max(2, Math.floor(want.length / 3)); }
+// text → null (no phrase at the end) or { rest } = the text with the phrase (and the comma/dot before it) cut off
+function spFind(text) {
+  const want = SEND_PHRASE.split(/\s+/).map(spNorm).filter(Boolean);
+  if (!want.length) return null;
+  const words = [...String(text || "").matchAll(/[\p{L}\p{N}'’]+/gu)].filter(m => spNorm(m[0]));
+  if (words.length < want.length) return null;
+  const tail = words.slice(-want.length);
+  if (!tail.every((m, i) => spClose(spNorm(m[0]), want[i]))) return null;
+  return { rest: String(text).slice(0, tail[0].index).replace(/[\s,.;:!?…—-]+$/u, "").trim() };
+}
+// ==SEND-PHRASE-END==
+
+// 🔊 READ ALOUD. Two voices, one reading line:
+//   • a SERVER voice, if this seat has one in voices.json (a voice it chose, through a voice service), or
+//   • your BROWSER's own built-in voice (free, works out of the box, nothing leaves your device).
+// ONE audio element for the whole page, so only one voice talks at a time, and so the phone's "a person tapped
+// something" permission (given when you flip Read-aloud on) carries over to later clips.
+let VOICED = new Set();          // seats with a server voice
+const BROWSER_TTS = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+const canSpeak = seat => seat !== "you" && (VOICED.has(seat) || BROWSER_TTS);
+const player = new Audio();
+let nowKey = "";                 // which message is being read right now ("" = none)
+const clipCache = new Map();     // "seat|piece of text" → blob URL (so replay doesn't re-download)
+const msgKey = m => m.id || (m.ts + "|" + m.from + "|" + m.text.length);
+
+// ⚡ FAST FIRST WORDS: a voice service takes a few seconds for a sentence but much longer for a whole long reply,
+// so asking for the reply as ONE clip meant a long silence before the first word. Instead a reply is cut into
+// pieces at sentence ends: a SHORT first piece so the first words come fast, then bigger pieces. The next two
+// pieces are fetched WHILE the current one plays, so there's no gap. In order, one voice at a time, never cut off.
+// The pure text functions live between the TTS-LOGIC markers so tests/handsfree_logic.test.mjs can test them.
+// ==TTS-LOGIC-START==
+const TTS_FIRST = 180, TTS_SECOND = 320, TTS_REST = 600;   // characters per piece: first, second, the rest
+// ✂️ text → words worth hearing: no code, no links read letter by letter, no file paths, no emoji
+function ttsSpeakable(md) {
+  md = String(md || "").replace(/```[\s\S]*?```/g, " ");                     // code blocks
+  const lines = [];
+  for (const ln of md.split("\n")) {
+    let s = ln.trim();
+    if (/^\|?[\s:\-|]+\|?$/.test(s) && s.includes("-")) continue;             // table rule lines |---|---|
+    if (s.startsWith("|")) s = s.replace(/^\||\|$/g, "").split("|").map(c => c.trim()).filter(Boolean).join(", ");
+    s = s.replace(/^#{1,6}\s*/, "").replace(/^>\s?/, "").replace(/^[-*+]\s+/, "").replace(/^\d+[.)]\s+/, "");
+    lines.push(s);
+  }
+  let t = lines.join("\n");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1");                  // [words](link) → words
+  t = t.replace(/https?:\/\/\S+/g, "a link");
+  t = t.replace(/`([^`]*[\\/][^`]*)`/g, "");                                 // `C:\paths` and `a/b/c` in code
+  t = t.replace(/[A-Za-z]:\\[^\s,)]+/g, "");                                  // bare Windows paths
+  t = t.replace(/`([^`]+)`/g, "$1");                                          // other inline code: keep the word
+  t = t.replace(/\*\*|__|~~|(?<![A-Za-z0-9])[*_]|[*_](?![A-Za-z0-9])/g, "");   // emphasis marks (not snake_case)
+  t = t.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D\u20E3]/gu, " ");   // emoji
+  t = t.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n").trim();
+  return t;
+}
+// one long sentence → pieces no longer than max, cut at a comma if there's one in the back half, else a space
+function ttsSplitLong(s, max) {
+  const out = [];
+  while (s.length > max) {
+    let cut = s.lastIndexOf(", ", max);
+    if (cut < max / 2) cut = s.lastIndexOf(" ", max);
+    if (cut <= 0) cut = max;
+    out.push(s.slice(0, cut + 1).trim()); s = s.slice(cut + 1).trim();
+  }
+  if (s) out.push(s);
+  return out;
+}
+// words → pieces for the voice. Every word is kept, in order. A line with no full stop gets one, so a list
+// is read with little pauses instead of running together.
+function ttsChunks(text) {
+  let pieces = [];
+  for (let s of String(text || "").split(/(?<=[.!?…])\s+|\n+/)) {
+    s = s.trim();
+    if (!s || !/[\p{L}\p{N}]/u.test(s)) continue;                             // nothing sayable in it
+    if (!/[.!?…:;,]["')\]]?$/.test(s)) s += ".";
+    pieces.push(...ttsSplitLong(s, TTS_REST));
+  }
+  if (pieces.length && pieces[0].length > TTS_FIRST * 1.5) pieces.splice(0, 1, ...ttsSplitLong(pieces[0], TTS_FIRST));
+  const out = []; let cur = "";
+  for (const p of pieces) {
+    const limit = out.length === 0 ? TTS_FIRST : out.length === 1 ? TTS_SECOND : TTS_REST;
+    if (cur && cur.length + 1 + p.length > limit) { out.push(cur); cur = p; }
+    else cur = cur ? cur + " " + p : p;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+// ==TTS-LOGIC-END==
+
+// 📥 one piece of one reply → a playable clip from the server voice. Started early (prefetch); gives up after 45 s.
+function fetchClip(item) {
+  if (item.browser) return Promise.resolve(null);
+  if (!item.p) {
+    item.p = (async () => {
+      const ck = item.from + "|" + item.text;
+      if (clipCache.has(ck)) return clipCache.get(ck);
+      const ac = new AbortController(), giveUp = setTimeout(() => ac.abort(), 45000);
+      try {
+        const r = await fetch(base + "api/tts", { method: "POST", signal: ac.signal,
+          headers: { "Content-Type": "application/json", "X-Desk-Key": KEY },
+          body: JSON.stringify({ from: item.from, text: item.text }) });
+        if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || "http " + r.status); }
+        const url = URL.createObjectURL(await r.blob());
+        clipCache.set(ck, url);
+        return url;
+      } catch (err) { throw err.name === "AbortError" ? new Error("the voice took too long") : err; }
+      finally { clearTimeout(giveUp); }
+    })();
+    item.p.catch(() => {});   // a failed prefetch is handled when its turn comes, not as a console error
+  }
+  return item.p;
+}
+// 🧾 a reply → its pieces, ready to line up
+function itemsFor(m) {
+  const said = m.text.split("\n").filter(l => !PIC_LINE.test(l) && !FILE_LINE.test(l)).join("\n");
+  const parts = ttsChunks(ttsSpeakable(said));
+  const browser = !VOICED.has(m.from);
+  return parts.map((text, n) => ({ key: msgKey(m), from: m.from, name: who(m.from).name, text, part: n, p: null, browser }));
+}
+
+// 🎧 THE READING LINE: every piece waiting to be read, in order. ONE engine walks it.
+// 🔓 Nothing waits forever on a clip that will never finish: an error or a stall skips that piece; if the PHONE
+//    pauses the reading (a Bluetooth mic switching on, the screen locking) I try to resume once, and if it won't,
+//    I say so in words and keep my place. Your own ⏸ Pause just pauses (▶ to continue).
+const LINE = { items: [], i: 0, busy: false, token: 0, userPaused: false, playing: null, waitedForYou: false, heldForYou: false, sysPaused: false };
+const PREFETCH = 2;          // pieces fetched ahead of the one playing
+function topUpPrefetch() {
+  for (let j = LINE.i; j < Math.min(LINE.items.length, LINE.i + 1 + PREFETCH); j++) fetchClip(LINE.items[j]);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const browserSpeaking = () => BROWSER_TTS && speechSynthesis.speaking && !speechSynthesis.paused;
+function stopBrowserVoice() { if (BROWSER_TTS) { try { speechSynthesis.cancel(); } catch (e) {} } }
+async function speakNext() {
+  const token = ++LINE.token;
+  if (LINE.i >= LINE.items.length) {   // the line is empty: tidy up and rest
+    LINE.items = []; LINE.i = 0; LINE.busy = false; LINE.playing = null; nowKey = ""; refreshButtons(); return;
+  }
+  LINE.busy = true; LINE.userPaused = false;
+  const item = LINE.items[LINE.i];
+  nowKey = item.key; topUpPrefetch(); refreshButtons();
+  let url = null;
+  if (!item.browser) {
+    try { url = await item.p; }
+    catch (err) {
+      if (token !== LINE.token) return;
+      // the server voice failed: read this piece with the browser voice instead of skipping it
+      if (BROWSER_TTS) item.browser = true;
+      else { statusEl.textContent = `Couldn't read part of ${item.name}'s reply aloud (${err.message}). Going on to the next part.`; LINE.i++; return speakNext(); }
+    }
+  }
+  // 👂 you're mid-sentence in hands-free: don't talk over you. Wait for your turn to be sent, then read.
+  while (token === LINE.token && typeof HF !== "undefined" && HF.on && HF.speaking) {
+    if (!LINE.waitedForYou) { LINE.waitedForYou = true; statusEl.textContent = `🔊 ${item.name}'s reply is ready. I'll read it when you finish talking.`; }
+    await sleep(250);
+  }
+  LINE.waitedForYou = false;
+  if (token !== LINE.token) return;    // something else took over while this was downloading
+  LINE.playing = item;
+  if (item.browser) return speakWithBrowser(item, token);
+  player.src = url;
+  try { await player.play(); }
+  catch (err) {
+    if (token !== LINE.token) return;
+    if (err.name === "NotAllowedError") {   // the phone wants a tap before sound: keep my place, ask for the tap
+      LINE.userPaused = true; refreshButtons();
+      statusEl.textContent = `🔊 Your phone wants a tap before I can talk: tap ▶ Play on ${item.name}'s reply and I'll carry on from there.`;
+      return;
+    }
+    statusEl.textContent = `Couldn't play part of ${item.name}'s reply (${err.message}). Going on to the next part.`;
+    LINE.i++; return speakNext();
+  }
+}
+// 🗣️ the browser's own voice for one piece. When it finishes (or fails), the line moves on.
+let browserRate = recall("tableVoiceRate", 1);
+function speakWithBrowser(item, token) {
+  const u = new SpeechSynthesisUtterance(item.text);
+  u.rate = browserRate;
+  const next = () => { if (token !== LINE.token) return; LINE.playing = null; LINE.i++; speakNext(); };
+  u.onend = next;
+  u.onerror = e => { if (token !== LINE.token || e.error === "interrupted" || e.error === "canceled") return; next(); };
+  stopBrowserVoice();
+  speechSynthesis.speak(u);
+  refreshButtons();
+}
+// Some browsers stop a long utterance after ~15 s; a tiny pause/resume every 10 s keeps them going.
+setInterval(() => { if (LINE.playing && LINE.playing.browser && !LINE.userPaused && browserSpeaking()) { speechSynthesis.pause(); speechSynthesis.resume(); } }, 10000);
+function skipPiece(why) {   // this piece can't be played: say so once, move along
+  if (!LINE.busy || !LINE.playing) return;
+  if (why) statusEl.textContent = why;
+  LINE.playing = null; LINE.i++; speakNext();
+}
+function refreshButtons() {   // every ▶/⏸ on screen shows the truth about the one reading line
+  document.querySelectorAll(".speak").forEach(b => {
+    const mine = b.dataset.key === nowKey && LINE.busy && !LINE.userPaused;
+    b.textContent = mine && LINE.sysPaused ? "▶ Carry on" : mine ? "⏸ Pause" : "▶ Play";
+    b.setAttribute("aria-pressed", String(mine));
+  });
+}
+player.addEventListener("play", refreshButtons);
+player.addEventListener("ended", () => { if (LINE.playing) { LINE.playing = null; LINE.i++; speakNext(); } else refreshButtons(); });
+player.addEventListener("error", () => { if (LINE.playing && !LINE.playing.browser) skipPiece("A piece of that reply wouldn't play, so I skipped to the next part."); });
+// ⏳ a server clip that stops making progress for 8 s (a network hiccup mid-clip) is skipped, never waited on forever
+let lastProgress = 0;
+player.addEventListener("timeupdate", () => { lastProgress = Date.now(); });
+player.addEventListener("playing", () => { lastProgress = Date.now(); });
+setInterval(() => {
+  if (LINE.playing && !LINE.playing.browser && !LINE.userPaused && !player.paused && Date.now() - lastProgress > 8000)
+    skipPiece("That piece got stuck, so I skipped to the next part.");
+}, 2000);
+// 📵 the PHONE paused it (not you): usually a navigation app giving directions ("in 500 feet, turn right").
+// 🗺️ Carrying on after a second or two talked right over the directions. So: go back ~2 s (so the sentence that got
+// cut off is heard again), wait ~7 s for the directions to finish, THEN try once to carry on. Tapping ▶ Carry on
+// resumes straight away. If it won't play, keep my place and say so in words.
+const SYS_PAUSE_REWIND_S = 2, SYS_PAUSE_WAIT_MS = 7000;
+player.addEventListener("pause", () => {
+  // (!player.paused = a stale event from swapping to the next piece, which is already playing: not the phone)
+  if (!LINE.playing || LINE.playing.browser || LINE.userPaused || player.ended || LINE.heldForYou || !player.paused) { LINE.sysPaused = false; refreshButtons(); return; }
+  const token = LINE.token, item = LINE.playing;
+  LINE.sysPaused = true; refreshButtons();
+  try { player.currentTime = Math.max(0, player.currentTime - SYS_PAUSE_REWIND_S); } catch (e) {}
+  statusEl.textContent = `🗺️ Your phone paused ${item.name} (directions talking?). I'll carry on in a few seconds, or tap ▶ Carry on.`;
+  setTimeout(async () => {
+    if (!LINE.sysPaused || token !== LINE.token || LINE.playing !== item || LINE.userPaused || !player.paused || player.ended || LINE.heldForYou) return;
+    LINE.sysPaused = false;
+    if (HF.on && HF.speaking) { LINE.heldForYou = true; refreshButtons(); return; }   // you're talking: carry on after your turn instead
+    try { await player.play(); statusEl.textContent = ""; }
+    catch (e) {
+      LINE.userPaused = true; refreshButtons();
+      statusEl.textContent = `🔊 Your phone paused ${item.name}'s reply. Tap ▶ Play on it to carry on.`;
+    }
+  }, SYS_PAUSE_WAIT_MS);
+});
+player.addEventListener("playing", () => { if (LINE.sysPaused) { LINE.sysPaused = false; refreshButtons(); } });
+function pauseReading() { if (LINE.playing && LINE.playing.browser) speechSynthesis.pause(); else player.pause(); }
+async function resumeReading() {
+  if (!LINE.playing) return speakNext();
+  if (LINE.playing.browser) speechSynthesis.resume(); else await player.play();
+}
+
+// ▶/⏸ on a reply: the reply being read → pause or carry on. Any other reply → read it NOW, then whatever was in
+// the line carries on afterwards (from the start of the piece it was in the middle of).
+async function playMessage(m) {
+  const k = msgKey(m);
+  if (LINE.busy && nowKey === k) {
+    if (LINE.userPaused || LINE.sysPaused) { LINE.userPaused = false; LINE.sysPaused = false; await resumeReading(); }
+    else { LINE.userPaused = true; pauseReading(); }
+    refreshButtons(); return;
+  }
+  const rest = LINE.items.slice(LINE.i).filter(it => it.key !== k);
+  LINE.items = [...itemsFor(m), ...rest]; LINE.i = 0; LINE.playing = null;
+  if (!LINE.items.length) return;
+  player.pause(); stopBrowserVoice();
+  speakNext();
+}
+function speakButton(m) {
+  const b = el("button", { type: "button", class: "speak", "data-key": msgKey(m),
+                           "aria-label": `Play or pause ${who(m.from).name} reading this aloud` }, "▶ Play");
+  b.addEventListener("click", async () => {
+    try { await playMessage(m); }
+    catch (err) { statusEl.textContent = "Couldn't play that one (" + err.message + ")."; }
+    refreshButtons();
+  });
+  return b;
+}
+
+// 🚗 READ-ALOUD MODE: while it's on, every NEW reply is read out, in order. Only replies that arrive AFTER it's
+// switched on (never a backlog dump), and never your own words.
+let readAloud = recall("tableReadAloud", false);
+const spoken = new Set();      // keys already read aloud, so a refresh never repeats one
+function queueNewReplies() {
+  if (!readAloud) return;
+  for (const m of ALL) {
+    if (!canSpeak(m.from) || spoken.has(msgKey(m))) continue;
+    spoken.add(msgKey(m)); LINE.items.push(...itemsFor(m));
+  }
+  if (!LINE.busy) speakNext(); else topUpPrefetch();   // a new reply's first piece starts downloading right away
+}
+const setPanel = document.getElementById("settings");
+const readBtn = el("button", { type: "button", class: "switch", "aria-pressed": "false" });
+function drawReadBtn() {
+  readBtn.textContent = readAloud ? "🔊 Reading replies aloud: ON" : "🔈 Read replies aloud: off";
+  readBtn.setAttribute("aria-pressed", String(readAloud));
+}
+readBtn.addEventListener("click", async () => {
+  readAloud = !readAloud; store("tableReadAloud", readAloud);
+  if (readAloud) {
+    // this tap is the phone's permission to make sound: "unlock" both voices with a silent blip
+    try { player.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; await player.play(); } catch (e) {}
+    if (BROWSER_TTS) { try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {} }
+    // 🕰️ Everything already on screen counts as heard; anything that shows up AFTER this tap gets read.
+    // ("Was it on screen yet?" can't drift. A clock comparison can, and once skipped a fast reply.)
+    for (const m of ALL) spoken.add(msgKey(m));
+    statusEl.textContent = "Read-aloud is on. New replies will be read out as they arrive. (If your screen locks, your phone may pause it.)";
+  } else {
+    LINE.items = []; LINE.i = 0; LINE.token++; LINE.playing = null; LINE.busy = false; nowKey = ""; player.pause(); stopBrowserVoice(); refreshButtons();
+    statusEl.textContent = "Read-aloud is off.";
+  }
+  drawReadBtn(); drawGear();
+});
+setPanel.append(readBtn);
+
+// ⏭️ YOU MOVED ON, SO THE READING MOVES ON. People read faster than anyone talks, so:
+//  1. When you SEND something, everything already on screen counts as heard: only replies that arrive AFTER your
+//     send get read. A send means "I'm caught up."
+//  2. A ⏭️ Skip button, visible only while something is being read: skips the rest of THAT reply.
+function catchUpReading() {
+  for (const m of ALL) spoken.add(msgKey(m));
+  if (!LINE.busy && !LINE.items.length) return;
+  LINE.token++; LINE.items = []; LINE.i = 0; LINE.playing = null; LINE.busy = false;
+  LINE.userPaused = false; LINE.heldForYou = false; nowKey = "";
+  try { player.pause(); } catch (e) {}
+  stopBrowserVoice();
+  refreshButtons(); drawSkip();
+}
+const skipBtn = el("button", { type: "button", id: "skipbtn", hidden: "", "aria-label": "Skip the rest of this reply" }, "⏭️ Skip this reply");
+function drawSkip() { skipBtn.hidden = !(LINE.busy && nowKey); }
+skipBtn.addEventListener("click", () => {
+  if (!LINE.busy) return;
+  const k = nowKey;
+  LINE.token++;
+  while (LINE.i < LINE.items.length && LINE.items[LINE.i].key === k) LINE.i++;   // past every piece of this reply
+  LINE.playing = null; LINE.userPaused = false;
+  try { player.pause(); } catch (e) {}
+  stopBrowserVoice();
+  statusEl.textContent = "⏭️ Skipped.";
+  speakNext();
+});
+statusEl.after(skipBtn);
+setInterval(drawSkip, 500);
+
+// 🎙️➡️ VOICE SENDS RIGHT AWAY. Off (the safe default) = the words wait in the box for you to check, so a
+// mishearing never goes out in your name unseen. On = talk, tap ⏹, it sends. With read-aloud too, it's hands-free.
+let autoSend = recall("tableAutoSend", false);
+const autoBtn = el("button", { type: "button", class: "switch", "aria-pressed": "false" });
+function drawAutoBtn() {
+  autoBtn.textContent = autoSend ? "🎙️ Voice sends right away: ON" : "🎙️ Voice waits for Send";
+  autoBtn.setAttribute("aria-pressed", String(autoSend));
+}
+autoBtn.addEventListener("click", () => {
+  autoSend = !autoSend; store("tableAutoSend", autoSend); drawAutoBtn(); drawGear();
+  statusEl.textContent = autoSend ? "Voice will send itself when you tap ⏹. (It goes to whoever's tab is open.)"
+                                  : "Voice will wait in the box for you to check and press Send.";
+});
+setPanel.append(autoBtn);
+// ⚙️ the gear opens the switches, and wears 🔊/🎙️ while they're ON so "driving mode" is never a mystery
+const setBtn = document.getElementById("setbtn");
+function drawGear() { setBtn.textContent = "⚙️" + (readAloud ? " 🔊" : "") + (autoSend ? " 🎙️" : ""); }
+setBtn.addEventListener("click", () => { setPanel.hidden = !setPanel.hidden; setBtn.setAttribute("aria-expanded", String(!setPanel.hidden)); });
+drawAutoBtn();
+const voiceBack = document.getElementById("voiceback");
+if (readAloud) {   // remembered ON from last time: phones need a fresh tap before sound, so ask for one
+  readAloud = false;   // (the memory stays ON until you turn it off on purpose)
+  voiceBack.hidden = false;
+  statusEl.textContent = "Tap the big 🔇 button to turn the voice back on (phones need a tap before a page can talk).";
+}
+voiceBack.addEventListener("click", () => { voiceBack.hidden = true; if (!readAloud) readBtn.click(); });
+readBtn.addEventListener("click", () => { if (readAloud) voiceBack.hidden = true; });
+drawReadBtn(); drawGear();
+
+async function loadVoices() {
+  try {
+    const r = await fetch(base + "api/voices", { method: "POST", headers: { "Content-Type": "application/json", "X-Desk-Key": KEY }, body: "{}" });
+    if (r.ok) { VOICED = new Set(await r.json()); lastSig = ""; }
+  } catch (e) {}
+}
+
+let ALL = [];   // every message the server gave us
+let current = recall("tableTab", TABS[0]);
+if (!TABS.includes(current)) current = TABS[0];
+let seen = recall("tableSeen", {});   // tab → newest timestamp you've looked at
+const tabLabel = id => id === "everyone" ? "📣 Everyone" : `${who(id).emoji} ${who(id).name}`;
+function inThread(m, tab) {
+  if (tab === "everyone") return true;
+  if (m.from === "you") return m.to === "all" || m.to.split(",").includes(tab);
+  return m.from === tab;
+}
+const unseen = tab => ALL.some(m => m.from !== "you" && inThread(m, tab) && m.ts > (seen[tab] || ""));
+
+const convBtn = document.getElementById("convbtn");
+convBtn.disabled = TABS.length < 2;   // one seat = nothing to pick
+convBtn.addEventListener("click", () => {
+  tabsEl.hidden = !tabsEl.hidden;
+  convBtn.setAttribute("aria-expanded", String(!tabsEl.hidden));
+  drawTabs();
+});
+function drawTabs() {
+  tabsEl.textContent = "";
+  for (const id of TABS) {
+    const b = el("button", { type: "button", role: "tab", class: "tab", "aria-selected": String(id === current) }, tabLabel(id));
+    if (id !== current && unseen(id)) b.append(el("span", { class: "dot", "aria-label": "new" }));
+    b.addEventListener("click", () => {
+      current = id; store("tableTab", id);
+      tabsEl.hidden = true; convBtn.setAttribute("aria-expanded", "false");   // pick → fold away
+      drawTabs(); draw(true);
+    });
+    tabsEl.append(b);
+  }
+  textEl.placeholder = current === "everyone" ? "Message everyone…" : `Message ${who(current).name}…`;
+  // the folded button says who you're talking to, and wears a dot if anyone ELSE has news
+  convBtn.textContent = tabLabel(current) + (TABS.length < 2 ? "" : tabsEl.hidden ? "  ▾" : "  ▴");
+  if (TABS.some(id => id !== current && unseen(id))) convBtn.append(el("span", { class: "dot", "aria-label": "new messages elsewhere" }));
+}
+
+// 📎 PICTURES IN THE CHAT. The server writes one plain line per picture into the message
+//   ("📎 You attached an image: 20261015-091500_ab12cd34.png"), so a Claude that only reads text still knows which
+// file to open (table.py prints where it is). Here, that line turns back into the picture. An <img> tag can't send
+// the Desk key, so each picture is fetched WITH the key and shown from a blob (remembered, never re-downloaded).
+// The filename has to match the strict server-made shape, so a line can never point anywhere else.
+const PIC_LINE = /^📎 .{1,40} attached an image: (\d{8}-\d{6}_[0-9a-f]{8}\.(?:png|jpg|gif|webp))$/u;
+const picCache = new Map();   // picture name → Promise of a blob URL
+function picURL(name) {
+  if (!picCache.has(name)) {
+    picCache.set(name, fetch(base + "api/table/image/" + name, { headers: { "X-Desk-Key": KEY } })
+      .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.blob(); })
+      .then(b => URL.createObjectURL(b))
+      .catch(e => { picCache.delete(name); throw e; }));   // forget failures so the next redraw tries again
+  }
+  return picCache.get(name);
+}
+const viewer = document.getElementById("viewer"), viewerImg = viewer.querySelector("img");
+viewer.addEventListener("click", () => viewer.close());   // tap anywhere (picture, dark edge, Close) to close
+function picThumb(name) {
+  const b = el("button", { type: "button", class: "pic", "aria-label": "Picture. Tap to see it big." }, "Loading picture…");
+  picURL(name).then(url => {
+    b.textContent = "";
+    b.append(el("img", { src: url, alt: "An attached picture" }));
+    b.addEventListener("click", () => { viewerImg.src = url; viewer.showModal(); });
+  }).catch(() => { b.textContent = "Couldn't load this picture."; });
+  return b;
+}
+
+// 📎 ANY FILE: the same kind of line for PDFs and everything else ("📎 You attached a file: 20261205-120000_ab12cd34_notes.pdf").
+// Your Claude opens it from the path table.py prints (Claude reads PDFs directly); here it becomes a button with the
+// file's name that downloads it.
+const FILE_LINE = /^📎 .{1,40} attached a file: (\d{8}-\d{6}_[0-9a-f]{8}_([A-Za-z0-9][A-Za-z0-9._-]{0,79}))$/u;
+function fileButton(name, shown) {
+  const b = el("button", { type: "button", class: "filebtn", "aria-label": "File " + shown + ". Tap to download it." }, "📄 " + shown);
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      const r = await fetch(base + "api/table/file/" + name, { headers: { "X-Desk-Key": KEY } });
+      if (!r.ok) throw new Error("http " + r.status);
+      const url = URL.createObjectURL(await r.blob());
+      const a = el("a", { href: url, download: shown }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { statusEl.textContent = "Couldn't download that file (" + e.message + ")."; }
+    b.disabled = false;
+  });
+  return b;
+}
+
+// 📋 one tap = just this message's words on the clipboard (select-all would grab the whole page)
+function copyButton(text) {
+  const b = el("button", { type: "button", class: "copybtn", "aria-label": "Copy this message" }, "📋 Copy");
+  b.addEventListener("click", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (_) {   // older phone browsers: a hidden textarea
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.append(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      ta.remove();
+    }
+    b.textContent = ok ? "✅ Copied!" : "Couldn't copy, sorry";
+    setTimeout(() => { b.textContent = "📋 Copy"; }, 1800);   // no animation, just the words changing back
+  });
+  return b;
+}
+
+function draw(fresh) {
+  const wasAtBottom = fresh || nearBottom();
+  const msgs = ALL.filter(m => inThread(m, current));
+  feed.textContent = "";
+  if (!msgs.length) {
+    feed.append(el("div", { class: "empty" }, current === "everyone"
+      ? "Nothing here yet. Say hi to everyone below."
+      : `No messages with ${who(current).name} yet. Say hi! (Your Claude picks messages up with table.py; see the README.)`));
+  }
+  let lastDay = "", lastFrom = "", lastTs = 0;
+  for (const m of msgs) {
+    const day = m.ts.slice(0, 10);
+    if (day !== lastDay) { feed.append(el("div", { class: "day" }, dayLabel(m.ts))); lastDay = day; lastFrom = ""; }
+    const f = who(m.from);
+    const t = Date.parse(m.ts.replace(" ", "T"));
+    const mine = m.from === "you";
+    const cont = m.from === lastFrom && t - lastTs < 3 * 60 * 1000;
+    const card = el("article", { class: "msg" + (cont ? " cont" : "") + (mine ? " mine" : "") });
+    card.style.setProperty("--tint", `var(--c-${f.tint})`);
+    card.style.setProperty("--edge", `var(--edge-${f.tint})`);
+    if (!cont || mine) {
+      const toTxt = m.to === "all" ? "→ everyone" : m.to === "you" ? "→ you" : "→ " + m.to.split(",").map(n => who(n).name).join(", ");
+      // ✓ has it = that seat picked your message up (table.py inbox). Plain words, nothing animates.
+      const got = mine && Array.isArray(m.got) ? (m.got.length ? "✓ " + m.got.map(n => who(n).name).join(", ") + " has it" : "sent") : "";
+      card.append(el("div", { class: "who" },
+        el("span", { class: "name" }, `${f.emoji} ${f.name}`),
+        (current === "everyone" || mine) && TABS.length > 1 ? el("span", { class: "to" }, toTxt) : "",
+        got ? el("span", { class: "got" }, got) : "",
+        el("span", { class: "time" }, timeLabel(m.ts))));
+    }
+    // 📎 lines that name an attached picture become the picture itself; everything else stays words
+    const words = [], pics = [], files = [];
+    for (const line of m.text.split("\n")) {
+      const p = line.match(PIC_LINE), fl = !p && line.match(FILE_LINE);
+      if (p) pics.push(p[1]); else if (fl) files.push([fl[1], fl[2]]); else words.push(line);
+    }
+    const said = words.join("\n").trim();
+    if (said) card.append(el("p", { class: "text" }, said));
+    if (pics.length) card.append(el("div", { class: "pics" }, ...pics.map(picThumb)));
+    if (files.length) card.append(el("div", { class: "files" }, ...files.map(([n, shown]) => fileButton(n, shown))));
+    const row = el("div", { class: "speakrow" });
+    if (!mine && said && canSpeak(m.from)) row.append(speakButton(m));
+    if (said && !mine) row.append(copyButton(said));
+    if (row.childNodes.length) card.append(row);
+    feed.append(card);
+    lastFrom = m.from; lastTs = t;
+  }
+  // looking at a conversation = having seen it (and Everyone means seeing all of them)
+  const newest = msgs.length ? msgs[msgs.length - 1].ts : "";
+  if (newest) {
+    if (current === "everyone") for (const id of TABS) seen[id] = newest > (seen[id] || "") ? newest : seen[id];
+    else seen[current] = newest;
+    store("tableSeen", seen);
+  }
+  if (wasAtBottom) { window.scrollTo(0, document.body.scrollHeight); jump.style.display = "none"; }
+}
+
+// 📱 PHONE WINDOW: on a phone-sized screen the page asks for the newest 80 messages, not 400 (a big poll every
+// 3 s gets cut off mid-download on a weak signal). "⬆ show older messages" switches to 400 for this visit.
+let lastSig = "", tableV = "";   // lastSig = what's drawn; tableV = the version the server last gave me
+const PHONE = window.matchMedia("(max-width: 700px)").matches;
+let WINDOW = PHONE ? 80 : 400;
+const olderBtn = document.getElementById("older");
+olderBtn.style.display = WINDOW < 400 ? "block" : "none";
+olderBtn.onclick = () => { WINDOW = 400; olderBtn.style.display = "none"; tableV = ""; lastSig = ""; load(); };
+async function load() {
+  if (!KEY) { statusEl.textContent = "This page is locked. Open your Desk link (the one with ?k= and the key) once on this device, then come back."; return; }
+  try {
+    // 📶 tell the server which version I already have; "same" = nothing new = a few bytes, not the whole window
+    const r = await fetch(base + "api/table?limit=" + WINDOW + "&have=" + encodeURIComponent(tableV), { headers: { "X-Desk-Key": KEY } });
+    if (r.status === 401) { statusEl.textContent = "That key didn't work. Open your Desk link again."; return; }
+    const data = await r.json();
+    if (statusEl.textContent.startsWith("Couldn't reach the table")) statusEl.textContent = "";
+    if (data.same) return;   // nothing new since last time
+    ALL = data.msgs || []; tableV = data.v || "";
+    // "did anything change" is the newest message + the version, never the count (the count stops changing
+    // once the log passes the window size, and new replies would sit undrawn)
+    const sig = tableV + "|" + (ALL.length ? msgKey(ALL[ALL.length - 1]) : "");
+    if (sig !== lastSig) {
+      const grew = lastSig !== "";
+      const atBottom = nearBottom();
+      lastSig = sig;
+      draw(false); drawTabs(); refreshButtons(); queueNewReplies();
+      if (grew && !atBottom) jump.style.display = "block";
+    }
+  } catch (e) { statusEl.textContent = "Couldn't reach the table right now. It'll try again in a moment."; }
+}
+
+// ✍️ sending: the open tab is who it goes to
+const form = document.getElementById("compose"), textEl = document.getElementById("text"), sendBtn = document.getElementById("send");
+const mainEl = document.querySelector("main");
+new ResizeObserver(() => {   // keep the page's bottom padding matched to the real height of the compose bar
+  const h = form.getBoundingClientRect().height;
+  mainEl.style.paddingBottom = (h + 24) + "px";
+  jump.style.bottom = (h + 12) + "px";
+}).observe(form);
+textEl.addEventListener("input", () => { textEl.style.height = "auto"; textEl.style.height = textEl.scrollHeight + "px"; });
+textEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); form.requestSubmit(); } });
+// 📎 ATTACHING PICTURES: the 📎 button (file picker, works on phones) or paste. Pictures wait in a little strip
+// above the box, each with a ✕, and only upload when you press Send.
+const pendingEl = document.getElementById("pending"), filePick = document.getElementById("filepick");
+const PIC_OK = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+const PIC_MAX = 12 * 1024 * 1024;
+const FILE_MAX = 25 * 1024 * 1024;   // same cap as the server (FILE_MAX in desk_server.py)
+let pending = [];   // [{blob, preview, name?}] pictures, or [{blob, file: true, fname, name?}] other files
+// Some phone photos are HEIC (most tools can't open those) or huge: those get redrawn as a JPEG here first,
+// at most 2560 px on the long side, which still reads fine and fits under the server's 12 MB cap.
+async function makeSendable(file) {
+  if (PIC_OK.includes(file.type) && file.size <= PIC_MAX) return file;
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("couldn't convert")), "image/jpeg", 0.85));
+}
+function drawPending() {
+  pendingEl.textContent = "";
+  pending.forEach((p, i) => {
+    const x = el("button", { type: "button", "aria-label": p.file ? "Don't send this file" : "Don't send this picture" }, "✕");
+    x.addEventListener("click", () => { if (p.preview) URL.revokeObjectURL(p.preview); pending.splice(i, 1); drawPending(); });
+    if (p.file) pendingEl.append(el("div", { class: "pend file", title: p.fname }, "📄 " + p.fname, x));
+    else pendingEl.append(el("div", { class: "pend" }, el("img", { src: p.preview, alt: "Picture waiting to send" }), x));
+  });
+}
+// 📎 pictures go the picture way (shown in the chat); EVERYTHING ELSE (PDFs, docs, spreadsheets, audio…) goes as a
+// file your Claude opens from its path. Six attachments at a time, any mix.
+async function addPictures(files) {
+  for (const f of files) {
+    if (pending.length >= 6) { statusEl.textContent = "Six attachments at a time is the most."; break; }
+    if (!f.type.startsWith("image/") || f.type === "image/svg+xml") {
+      if (f.size > FILE_MAX) { statusEl.textContent = `${f.name || "That file"} is bigger than 25 MB, so it can't go through the Table.`; continue; }
+      if (!f.size) { statusEl.textContent = `${f.name || "That file"} is empty.`; continue; }
+      pending.push({ blob: f, file: true, fname: f.name || "file" });
+      statusEl.textContent = "File ready. It goes out when you press Send.";
+      continue;
+    }
+    try {
+      const blob = await makeSendable(f);
+      pending.push({ blob, preview: URL.createObjectURL(blob) });
+      statusEl.textContent = "Picture ready. It goes out when you press Send.";
+    } catch (err) {   // a picture this browser can't draw (some RAW/HEIC): send it as a plain file instead
+      if (f.size && f.size <= FILE_MAX) { pending.push({ blob: f, file: true, fname: f.name || "picture" }); statusEl.textContent = "That picture can't be shown here, so it'll go as a file."; }
+      else statusEl.textContent = "That picture didn't open here. A screenshot of it would work.";
+    }
+  }
+  drawPending();
+}
+document.getElementById("attach").addEventListener("click", () => filePick.click());
+filePick.addEventListener("change", () => { addPictures([...filePick.files]); filePick.value = ""; });
+// 📋 PASTE: plenty of people never SAVE screenshots, they paste them. Three places a pasted picture can hide,
+// tried in order: clipboard items, clipboard files, and an <img> with a data: URL inside pasted HTML.
+document.addEventListener("paste", async e => {
+  const cd = e.clipboardData;
+  if (!cd) return;
+  let files = [...(cd.items || [])].filter(i => i.kind === "file" && i.type.startsWith("image/")).map(i => i.getAsFile()).filter(Boolean);
+  if (!files.length) files = [...(cd.files || [])].filter(f => f.type.startsWith("image/"));
+  if (!files.length) {
+    const m = (cd.getData("text/html") || "").match(/<img[^>]+src="(data:image\/[a-z+]+;base64,[^"]+)"/i);
+    if (m) { try { files = [await (await fetch(m[1])).blob()]; } catch (err) {} }
+  }
+  if (files.length) { e.preventDefault(); addPictures(files); return; }   // pasted words still paste normally
+});
+
+// 🎯 "this isn't who you sent to last time, on purpose?" The first Send to a DIFFERENT conversation than last time
+// doesn't send yet: it says who it's going to, and a second tap sends. No pop-up dialog, just words by the button,
+// so nothing jumps around on the screen. (Only matters with more than one seat.)
+let armedFor = null;
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = textEl.value.trim();
+  if ((!text && !pending.length) || !KEY) return;
+  const lastTo = recall("tableLastSentTo", null);
+  if (TABS.length > 1 && lastTo && lastTo !== current && armedFor !== current) {
+    armedFor = current;
+    const lastLabel = TABS.includes(lastTo) ? tabLabel(lastTo) : "a chat that isn't here anymore";
+    statusEl.textContent = `⚠️ This one goes to ${tabLabel(current)}. Your last message went to ${lastLabel}. Tap Send again if that's on purpose.`;
+    return;
+  }
+  catchUpReading();   // ⏭️ you sent something = you're caught up; read only what comes after this
+  sendBtn.disabled = true;
+  try {
+    // 1️⃣ attachments first, one at a time; the server hands back the name it saved each one under
+    const names = [], fileNames = [];
+    for (const [i, p] of pending.entries()) {
+      const into = p.file ? fileNames : names;
+      if (p.name) { into.push(p.name); continue; }   // already uploaded on a try that failed later: don't send twice
+      statusEl.textContent = `Sending ${p.file ? "file" : "picture"} ${i + 1} of ${pending.length}…`;
+      const r = p.file
+        ? await fetch(base + "api/table/file?name=" + encodeURIComponent(p.fname), { method: "POST",
+            headers: { "Content-Type": "application/octet-stream", "X-Desk-Key": KEY }, body: p.blob })
+        : await fetch(base + "api/table/image", { method: "POST",
+            headers: { "Content-Type": p.blob.type || "image/png", "X-Desk-Key": KEY }, body: p.blob });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "http " + r.status);
+      p.name = d.name; into.push(d.name);
+    }
+    // 2️⃣ then the message
+    const r = await fetch(base + "api/table/send", { method: "POST",
+      headers: { "Content-Type": "application/json", "X-Desk-Key": KEY },
+      body: JSON.stringify({ to: [current === "everyone" ? "all" : current], text, images: names, files: fileNames }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || "http " + r.status); }
+    store("tableLastSentTo", current); armedFor = null;
+    textEl.value = ""; textEl.style.height = "auto";
+    pending.forEach(p => { if (p.preview) URL.revokeObjectURL(p.preview); }); pending = []; drawPending();
+    statusEl.textContent = "";
+    tableV = ""; await load();
+    window.scrollTo(0, document.body.scrollHeight);
+  } catch (err) { statusEl.textContent = `That didn't send (${err.message}). Your words and pictures are still here; try again in a moment.`; }
+  sendBtn.disabled = false;
+});
+
+// 🎙️ TALK INSTEAD OF TYPING. Tap = start, tap again = stop. The words land IN THE BOX for you to check; nothing is
+// sent until you press Send (unless "voice sends right away" is on). Audio goes to YOUR server's Whisper, nowhere else.
+const micBtn = document.getElementById("mic");
+let rec = null, chunks = [];
+micBtn.addEventListener("click", async () => {
+  if (rec && rec.state === "recording") { rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+    rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    chunks = [];
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      micBtn.setAttribute("aria-pressed", "false"); micBtn.textContent = "🎙️"; micBtn.disabled = true;
+      micBtn.setAttribute("aria-label", "Microphone"); micBtn.title = "Microphone (talk instead of typing)";
+      statusEl.textContent = "Turning that into words…";
+      try {
+        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+        const r = await fetch(base + "api/stt", { method: "POST", headers: { "Content-Type": blob.type, "X-Desk-Key": KEY }, body: blob });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "http " + r.status);
+        if (d.text) {
+          const sp = spFind(d.text);   // 🗣️ ended with the send phrase → send now, without the phrase
+          const words = sp ? sp.rest : d.text;
+          if (words) textEl.value = (textEl.value.trim() ? textEl.value.trim() + " " : "") + words;
+          textEl.dispatchEvent(new Event("input"));
+          textEl.focus();
+          if (sp) { statusEl.textContent = "🗣️ Heard the send phrase: sending."; form.requestSubmit(); }
+          else if (autoSend) { statusEl.textContent = "Sending what I heard…"; form.requestSubmit(); }
+          else statusEl.textContent = "Check it over, then press Send.";
+        } else statusEl.textContent = "I didn't catch any words that time. Try again?";
+      } catch (err) { statusEl.textContent = "That didn't turn into words (" + err.message + "). Typing still works!"; }
+      micBtn.disabled = false;
+    };
+    rec.start();
+    micBtn.setAttribute("aria-pressed", "true"); micBtn.textContent = "⏹ Stop";
+    micBtn.setAttribute("aria-label", "Stop"); micBtn.title = "Stop (and send, if voice-sends-right-away is on)";
+    statusEl.textContent = "Listening… tap ⏹ when you're done.";
+  } catch (err) { statusEl.textContent = "I couldn't use the microphone. (The browser may need permission.)"; }
+});
+
+// 👂 HANDS FREE, for body doubling, driving, cooking, or a day when tapping is too much. One tap turns it on (the
+// phone needs that tap for mic permission anyway); after that I listen, and every time you talk and then STOP,
+// that stretch goes to your server's Whisper and is SENT to the open tab.
+// 🐙 how it works:
+//  • A recorder runs the whole time, but while it's quiet I throw it away and restart it every few seconds. So when
+//    you start talking, the recording already began a moment BEFORE your first word: no clipped first syllable.
+//  • ⏳ THE PAUSE: plenty of brains pause for a few seconds mid-thought (ADHD, autism, word-finding, just thinking).
+//    So the wait is YOUR choice in ⚙️ (3 / 5 / 8 s, default 5). While it counts down, the status line shows a plain
+//    number ("sending in 4"), no rings, no motion, and two big buttons appear: ✋ Hold on (stop the countdown; I wait
+//    until you talk again) and ➤ Send now (don't wait).
+//  • 🗣️ WORD MODE (the default): loudness only OPENS a turn. While it's open, the new audio goes to Whisper every
+//    ~2 s and the turn is sent once your chosen pause passes with NO NEW WORDS. Gulps, coughs, road hum and beeps
+//    are never words, so they can't end a turn or hold one open. The loudness rules are the ⚙️ "Quiet (old)"
+//    fallback, and the backup for a turn while the server can't be reached.
+//  • 🔕 NOT SPEECH: a TONE check (a beep puts nearly all its sound in one narrow, high pitch; a voice spreads out),
+//    loud-for-a-little-while-in-a-row before it counts as starting (a click is too short), and a turn needs enough
+//    ACTUAL voiced time or it's thrown away, never sent. How picky is ⚙️ Sensitivity (Low / Medium / High).
+//    Only Low switches the browser's automatic gain OFF: through quiet mics (Bluetooth headsets, hearing aids)
+//    gain-off can make real words too quiet to count.
+//  • 🔊 While a reply is being read aloud, I don't listen to it. If you start talking mid-reply, YOUR voice wins:
+//    the reading pauses, your turn carries on as normal, and the reading resumes after.
+//  • ⚠️ It hears the whole ROOM and sends to whoever's tab is open. So: off by default, a steady colour while on,
+//    and it PAUSES whenever the page is hidden (phone locked, other app) and resumes on return.
+//  • 🧪 The decisions live in pure functions between the HF-LOGIC markers below, so tests/handsfree_logic.test.mjs
+//    can run them in Node with fake sounds (beeps, clicks, pauses, road hum) and no phone.
+
+// ==HF-LOGIC-START==
+const HF_PAUSE_CHOICES = [3000, 5000, 8000];
+const HF_PAUSE_DEFAULT = 5000;
+// mult: how far above the room's own noise the voice has to be · absMin: never quieter than this, whatever the room
+// onsetMs: loud this long IN A ROW before I call it talking · minVoicedMs: total voiced time a turn needs to be sent
+// agc: let the browser turn quiet sounds up (on = hears more, including the microwave)
+const HF_SENS = {
+  low:    { label: "Low",    mult: 3.5, absMin: 0.012, onsetMs: 250, minVoicedMs: 400, agc: false },  // strict: close, clear talking only
+  medium: { label: "Medium", mult: 2.8, absMin: 0.010, onsetMs: 150, minVoicedMs: 400, agc: true },   // normal talking, ignores beeps and clicks
+  high:   { label: "High",   mult: 2.2, absMin: 0.007, onsetMs: 150, minVoicedMs: 300, agc: true },   // hears even quieter talk
+};
+const HF_SENS_DEFAULT = "medium";
+// 🎒 POCKET MODE (body doubling with the phone in a pocket): fabric muffles the voice, so normal talking never gets
+// loud enough to open a turn. Pocket mode opens a turn on much quieter sound and then always lets the WORD-catcher
+// decide, so rustling with no words is thrown away. Pairs well with the send phrase.
+const HF_POCKET = { label: "Pocket", mult: 1.6, absMin: 0.003, onsetMs: 120, minVoicedMs: 250, agc: true };
+const HF_TONAL_FRAC = 0.7;      // a beep keeps ≥ ~85% of its sound in one pitch; talking keeps well under half
+const HF_BEEP_MIN_HZ = 1000;    // ...and a beep's pitch is up here, above where a voice's loudest part lives
+const HF_EARLY_DISCARD_MS = 2000; // a clunk too short to be a turn gets dropped after 2 s quiet, not the full pause
+// ⏳ THE TURN CAP is a safety net only, never a timer you should meet: nothing ends a turn except your chosen
+//    silence or ➤ Send now. It exists because the server takes at most ~15 MB of audio (~15 minutes).
+const HF_MAX_MS = 600000;
+// 🚗 ROAD HUM: while you talk, the turn remembers how loud your VOICE usually is, and anything well under that
+//    counts as quiet, so hum that grows after a green light can't hold a turn open forever.
+const HF_PEAK_QUIET = 0.2;   // under 20% of your usual level = quiet. (45% counted soft talking as quiet: it sent mid-sentence.)
+// Talking has tiny gaps between syllables and hum doesn't. So the turn keeps a "gap level" (the quietest recent
+// moment, creeping up slowly when there's no gap), and only sound clearly above THAT counts as voice. Steady hum
+// lifts the gap level to itself in a few seconds; talking keeps dropping it back down at every gap.
+const HF_GAP_CREEP = 1.03;      // per 50 ms with no gap, the gap level creeps up 3% (≈ doubles in 1.2 s; real talk never goes 5 s without a gap)
+const HF_OVER_GAP = 1.6;        // voice = at least 1.6x the gap level
+const HF_PEAK_DECAY = 0.9995;   // per 50 ms tick: the remembered level fades slowly (~halves in a minute)
+// The remembered level CLIMBS slowly (a cough, a laugh or a bump of the phone barely moves it; steady talking sets
+// it within ~1-2 s), so one loud moment can't make your normal talking count as "quiet" for the next minute.
+const HF_PEAK_RISE = 0.06;      // per 50 ms tick, how far the remembered level climbs toward a louder moment
+const HF_DIP_MS = 50;           // one 50 ms dip between syllables doesn't reset the "loud in a row" count
+
+// 🎵 is this moment a BEEP? db = the analyser's getFloatFrequencyData (decibels per bin), 80 Hz to 6 kHz.
+// frac = how much of the sound sits in the loudest pitch and its two neighbours (1.0 = a pure beep; a voice is
+// usually 0.1–0.5), hz = where that loudest pitch is. A voice's loudest pitch is almost always under 1 kHz, and
+// appliance beeps are almost always above it, so a beep has to be BOTH high AND concentrated. That keeps a hummed
+// "mm" or a high "oo" (which CAN be very concentrated) counted as voice.
+function hfTonalFraction(db, sampleRate, fftSize) {
+  const hz = sampleRate / fftSize;
+  const lo = Math.max(1, Math.floor(80 / hz)), hi = Math.min(db.length - 2, Math.ceil(6000 / hz));
+  let total = 0, peak = lo;
+  const pw = new Float64Array(db.length);
+  for (let i = lo - 1; i <= hi + 1; i++) pw[i] = Number.isFinite(db[i]) ? Math.pow(10, db[i] / 10) : 0;
+  for (let i = lo; i <= hi; i++) { total += pw[i]; if (pw[i] > pw[peak]) peak = i; }
+  if (total <= 0) return { frac: 0, hz: 0 };
+  return { frac: (pw[peak - 1] + pw[peak] + pw[peak + 1]) / total, hz: peak * hz };
+}
+function hfIsBeep(db, sampleRate, fftSize) {
+  const t = hfTonalFraction(db, sampleRate, fftSize);
+  return t.hz >= HF_BEEP_MIN_HZ && t.frac > HF_TONAL_FRAC;
+}
+
+// 🧠 one tick (every 50 ms). S = the listening state, f = { rms, tonal, dt }, cfg = { sens, pauseMs, maxMs }.
+// Returns "start" (you began talking), "finish" (send this turn), "discard" (not speech, throw away), or null.
+function hfStep(S, f, now, cfg) {
+  const sens = cfg.sens;
+  const thr = Math.max(sens.absMin, S.floor * sens.mult);
+  if (!S.speaking) {
+    // follow the room while it's quiet; learn only SLOWLY from loud moments, or the floor chases the first
+    // syllable upward and the voice never gets far enough above it to count
+    const k = f.rms > thr ? 0.005 : 0.03;
+    S.floor = S.floor * (1 - k) + Math.min(f.rms, 0.2) * k;
+    // loud-in-a-row, forgiving ONE short dip between syllables (a beep always resets it)
+    if (f.tonal) { S.run = 0; S.dip = 0; S.runSum = 0; }
+    else if (f.rms > thr) { S.run += f.dt; S.dip = 0; S.runSum = (S.runSum || 0) + f.rms * f.dt; }
+    else if (S.run > 0 && (S.dip || 0) + f.dt <= HF_DIP_MS) { S.dip = (S.dip || 0) + f.dt; }
+    else { S.run = 0; S.dip = 0; S.runSum = 0; }
+    if (S.run >= sens.onsetMs) {
+      S.speaking = true; S.held = false; S.speechStart = now - S.run - (S.dip || 0); S.lastVoice = now; S.voicedMs = S.run;
+      S.peak = S.runSum / S.run;                          // start from the AVERAGE loudness of the opening, not its spike
+      S.gap = S.floor;                                    // the gap level starts at the room's own quiet
+      S.run = 0; S.dip = 0; S.runSum = 0;
+      return "start";
+    }
+    return null;
+  }
+  // 🚗 how loud your voice usually is this turn: climbs slowly toward louder moments, fades slowly
+  const lvl = f.tonal ? 0 : f.rms;
+  S.peak = lvl > S.peak ? S.peak + (lvl - S.peak) * HF_PEAK_RISE : S.peak * HF_PEAK_DECAY;
+  const quietBelow = Math.max(thr * 0.7, S.peak * HF_PEAK_QUIET);
+  // 🚗 the gap level: drops straight to any quieter moment, creeps up slowly otherwise (never above the sound itself)
+  S.gap = f.rms < (S.gap || 0) ? f.rms : Math.min(f.rms, (S.gap || S.floor) * HF_GAP_CREEP);
+  if (f.rms > quietBelow && f.rms > S.gap * HF_OVER_GAP && !f.tonal) {
+    S.lastVoice = now; S.voicedMs += f.dt; S.run += f.dt;
+    if (S.held && S.run >= sens.onsetMs) S.held = false;               // you're talking again: the normal pause is back
+  } else S.run = 0;
+  const quiet = now - S.lastVoice, enough = S.voicedMs >= sens.minVoicedMs;
+  let out = null;
+  if (now - S.speechStart > cfg.maxMs) out = enough ? "finish" : "discard";
+  else if (!enough && quiet > Math.min(cfg.pauseMs, HF_EARLY_DISCARD_MS)) out = "discard";
+  else if (!S.held && quiet > cfg.pauseMs) out = "finish";
+  if (out) { S.speaking = false; S.held = false; S.run = 0; }
+  return out;
+}
+
+// ⏳ the number on the status line: whole seconds left before it sends, or null when there's nothing to show
+function hfSecondsLeft(S, now, cfg) {
+  if (!S.speaking || S.held || S.voicedMs < cfg.sens.minVoicedMs) return null;
+  const quiet = now - S.lastVoice;
+  if (quiet < 1000) return null;                                      // mid-sentence breath: don't flicker a number
+  return Math.max(1, Math.ceil((cfg.pauseMs - quiet) / 1000));
+}
+
+// 🗣️ WORD MODE: loudness only OPENS a turn; after that Whisper decides. Every ~2 s the page sends the NEW audio to
+// /api/stt/live, which answers "the last real word ended at X s". The turn is sent once the chosen silence has passed
+// with no new word. T = { openedAt, lastWord (when the last real word ended, page clock, or null), covered (how far
+// into the turn the server has checked, page clock), held, lastOk (last answer from the server), localLoud }.
+const HF_LIVE_EVERY_MS = 2000;     // send new audio this often while a turn is open
+const HF_LIVE_OFFLINE_MS = 12000;  // no answer from the server this long → this turn falls back to loudness so it can still end
+function hfWordStep(T, now, cfg) {
+  if (now - T.openedAt > cfg.maxMs) return T.lastWord != null ? "finish" : "discard";   // the 10-minute safety net
+  if (now - T.lastOk > HF_LIVE_OFFLINE_MS) {                                         // 📵 server unreachable
+    if (T.held) return null;
+    const lastSign = Math.max(T.lastWord || 0, T.localLoud || 0, T.openedAt);
+    return now - lastSign > cfg.pauseMs ? "finish" : null;
+  }
+  if (T.held) return null;                                                           // ✋ only a new word (or ➤) ends a hold
+  if (T.lastWord == null) return T.covered - T.openedAt >= cfg.pauseMs ? "discard" : null;   // never a word: it was a noise
+  return T.covered - T.lastWord >= cfg.pauseMs ? "finish" : null;                   // the chosen silence, CHECKED, with no new words
+}
+// ⏳ the "Sending in N" number for word mode: only once the SERVER has checked 1.5 s past the last word and found
+// nothing (words arrive every ~2 s, so the page's own clock alone would flash a countdown mid-sentence), never held
+function hfWordSecondsLeft(T, now, cfg) {
+  if (T.held || T.lastWord == null) return null;
+  if (T.covered - T.lastWord < 1500) return null;
+  const quiet = now - T.lastWord;
+  return Math.max(1, Math.ceil((cfg.pauseMs - quiet) / 1000));
+}
+// ==HF-LOGIC-END==
+
+const hfBtn = document.getElementById("handsfree");
+const HF = { on: false, stream: null, ctx: null, analyser: null, buf: null, fbuf: null, rec: null, chunks: [], recStart: 0,
+             speaking: false, speechStart: 0, lastVoice: 0, run: 0, voicedMs: 0, held: false, floor: 0.01, timer: null,
+             mutedUntil: 0, queue: Promise.resolve(), hiddenPaused: false, shown: "", turn: null };
+const HF_IDLE_RESTART_MS = 4000;
+const HF_JUNK = /^(thank you|thanks for watching|thanks|you|bye|okay)[.!? ]*$/i;   // Whisper's favourite ghosts
+
+// ⚙️ the settings, remembered in this browser (a bad value falls back to the default)
+let hfPauseMs = recall("tableHfPauseMs", HF_PAUSE_DEFAULT);
+if (!HF_PAUSE_CHOICES.includes(hfPauseMs)) hfPauseMs = HF_PAUSE_DEFAULT;
+let hfSensKey = recall("tableHfSens", HF_SENS_DEFAULT);
+if (!HF_SENS[hfSensKey]) hfSensKey = HF_SENS_DEFAULT;
+let hfPocket = recall("tableHfPocket", false) === true;
+const hfCfg = () => ({ sens: hfPocket ? HF_POCKET : HF_SENS[hfSensKey], pauseMs: hfPauseMs, maxMs: HF_MAX_MS });
+let hfMode = recall("tableHfMode", "words");   // "words" (default) or "loud" (the old loudness rule, a fallback)
+if (hfMode !== "words" && hfMode !== "loud") hfMode = "words";
+
+function presetRow(title, choices, isOn, pick) {   // a label + a few big buttons, one of them pressed
+  const row = el("div", { class: "presetrow", role: "group", "aria-label": title });
+  row.append(el("span", { class: "presetlabel" }, title));
+  const btns = choices.map(([val, text]) => {
+    const b = el("button", { type: "button", class: "preset", "aria-pressed": String(isOn(val)) }, text);
+    b.addEventListener("click", () => { pick(val); btns.forEach((x, i) => x.setAttribute("aria-pressed", String(isOn(choices[i][0])))); });
+    return b;
+  });
+  row.append(...btns);
+  return row;
+}
+setPanel.append(presetRow("👂 Wait before sending", HF_PAUSE_CHOICES.map(ms => [ms, ms / 1000 + " s"]),
+  v => v === hfPauseMs,
+  v => { hfPauseMs = v; store("tableHfPauseMs", v); statusEl.textContent = "👂 I'll wait " + v / 1000 + " seconds before sending."; }));
+setPanel.append(presetRow("👂 It sends after", [["words", "No new WORDS"], ["loud", "Quiet (old)"]],
+  v => v === hfMode,
+  v => { hfMode = v; store("tableHfMode", v);
+         statusEl.textContent = v === "words" ? "👂 I'll send once you've said no new words for " + hfPauseMs / 1000 + " seconds. Gulps, coughs and beeps don't count."
+                                              : "👂 Old way: I'll send after " + hfPauseMs / 1000 + " seconds of quiet (by loudness)."; }));
+setPanel.append(presetRow("👂 Sensitivity", Object.keys(HF_SENS).map(k => [k, HF_SENS[k].label]),
+  v => v === hfSensKey,
+  v => { hfSensKey = v; store("tableHfSens", v);
+         const t = HF.stream && HF.stream.getAudioTracks()[0];
+         if (t && t.applyConstraints) t.applyConstraints({ autoGainControl: hfCfg().sens.agc }).catch(() => {});
+         statusEl.textContent = { low: "👂 Low: only clear, close talking counts. Beeps and bumps are ignored.",
+                                  medium: "👂 Medium: hears normal talking, ignores beeps and clicks.",
+                                  high: "👂 High: hears even quieter talking (and a bit more of the room)." }[v]; }));
+setPanel.append(presetRow("🎒 Pocket mode", [[false, "Off"], [true, "🎒 On"]],
+  v => v === hfPocket,
+  v => { hfPocket = v; store("tableHfPocket", v);
+         const t = HF.stream && HF.stream.getAudioTracks()[0];
+         if (t && t.applyConstraints) t.applyConstraints({ autoGainControl: hfCfg().sens.agc }).catch(() => {});
+         statusEl.textContent = v ? "🎒 Pocket mode: I listen for quieter, muffled talking and send by WORDS, not loudness. Say \"" + SEND_PHRASE + "\" to send right away."
+                                  : "🎒 Pocket mode is off: back to your Sensitivity setting."; }));
+if (BROWSER_TTS) setPanel.append(presetRow("🗣️ Browser voice speed", [[0.85, "Slower"], [1, "Normal"], [1.2, "Faster"]],
+  v => v === browserRate,
+  v => { browserRate = v; store("tableVoiceRate", v); statusEl.textContent = "🗣️ Voice speed set. (A voice your Claude chose on the server keeps its own speed.)"; }));
+
+// ✋ / ➤ the two big buttons above the text box. Shown only while hands-free is on, never moving or animating.
+// Voice-control names: "press Hold on", "press Send now".
+const hfRow = document.getElementById("hfrow"), hfHold = document.getElementById("hfhold"), hfNow = document.getElementById("hfnow");
+function hfDrawRow() {
+  hfRow.hidden = !HF.on;
+  hfHold.disabled = hfNow.disabled = !(HF.on && HF.speaking);
+  hfHold.setAttribute("aria-pressed", String(HF.held));
+  hfHold.textContent = HF.held ? "✋ Holding: talk when ready" : "✋ Hold on";
+}
+hfHold.addEventListener("click", () => {
+  if (!HF.speaking) return;
+  HF.held = true; HF.run = 0; HF.shown = "";
+  if (HF.turn) { HF.turn.held = true; HF.turn.heldAt = Date.now(); }
+  statusEl.textContent = "✋ Holding. Take your time: I'll wait until you talk again (or tap ➤ Send now).";
+  hfDrawRow();
+});
+hfNow.addEventListener("click", () => {
+  if (!HF.speaking) return;
+  if (HF.turn) { hfWordFinish(); return; }   // word mode: send it now (the server already has most of the audio)
+  if (HF.voicedMs < hfCfg().sens.minVoicedMs) { HF.speaking = false; hfStopHearing(); hfDiscardAndRestart(); statusEl.textContent = "👂 That was too short to send. Listening…"; return; }
+  HF.speaking = false; HF.held = false; hfFinishTurn();
+});
+function hfStopHearing() {
+  HF.held = false; HF.shown = ""; hfBtn.classList.remove("hearing"); hfDrawRow();
+  if (LINE.heldForYou) {   // you finished: the reading you interrupted carries on
+    LINE.heldForYou = false;
+    if (LINE.playing && !LINE.userPaused) { if (LINE.playing.browser) speechSynthesis.resume(); else player.play().catch(() => {}); }
+  }
+}
+
+function hfStartRecorder() {
+  const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+  const opts = { audioBitsPerSecond: 32000 };
+  if (type) opts.mimeType = type;
+  const r = new MediaRecorder(HF.stream, opts);
+  const ch = [];
+  r.ondataavailable = e => { if (e.data.size) ch.push(e.data); };
+  r.start(1000);   // a piece every second (word mode sends the new pieces while you talk)
+  HF.rec = r; HF.chunks = ch; HF.recStart = Date.now();
+}
+function hfDiscardAndRestart() {   // quiet time: drop what we had, keep a fresh pre-roll going
+  const old = HF.rec;
+  if (old && old.state !== "inactive") { old.ondataavailable = null; old.onstop = null; old.stop(); }
+  if (HF.on && !HF.hiddenPaused) hfStartRecorder();
+}
+function hfFinishTurn() {          // you paused: send this stretch to Whisper, then onward to the open tab
+  const r = HF.rec, ch = HF.chunks;
+  hfStopHearing();
+  r.onstop = () => {
+    const blob = new Blob(ch, { type: r.mimeType || "audio/webm" });
+    HF.queue = HF.queue.then(() => hfTranscribeAndSend(blob));   // one at a time, in order
+  };
+  r.stop();
+  if (HF.on && !HF.hiddenPaused) hfStartRecorder();
+}
+async function hfTranscribeAndSend(blob) {
+  try {
+    statusEl.textContent = "👂 Turning that into words…";
+    const r = await fetch(base + "api/stt", { method: "POST", headers: { "Content-Type": blob.type, "X-Desk-Key": KEY }, body: blob });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "http " + r.status);
+    await hfDeliver(d.text);
+  } catch (err) { statusEl.textContent = "👂 That didn't turn into words (" + err.message + "). Still listening."; }
+}
+// 🗣️ WORD MODE turns (see hfWordStep). One turn = one recorder; its new 1-second pieces go to /api/stt/live.
+function hfWordOpen(now) {
+  const mime = (HF.rec && HF.rec.mimeType) || "audio/webm";
+  HF.turn = { id: Math.random().toString(36).slice(2, 12) + now.toString(36), seq: 0, sent: 0, chunks: HF.chunks, mime,
+              recStart: HF.recStart, openedAt: now, lastWord: null, covered: HF.recStart, held: false, heldAt: 0,
+              lastOk: now, lastPost: 0, localLoud: now, busy: false, tail: "" };
+}
+async function hfLivePost(T, final) {
+  T.busy = true; T.lastPost = Date.now();
+  const upto = T.chunks.length;
+  const blob = new Blob(T.chunks.slice(T.sent, upto), { type: T.mime });
+  try {
+    const r = await fetch(base + "api/stt/live?turn=" + T.id + "&seq=" + T.seq + (final ? "&final=1" : ""),
+      { method: "POST", headers: { "Content-Type": T.mime, "X-Desk-Key": KEY }, body: blob });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "http " + r.status);
+    T.sent = upto; T.seq++; T.lastOk = Date.now();
+    if (final) return d.text || "";
+    if (typeof d.dur === "number") T.covered = Math.max(T.covered, T.recStart + d.dur * 1000);
+    if (d.last != null) {
+      const w = T.recStart + d.last * 1000;
+      if (T.lastWord == null || w > T.lastWord) {
+        T.lastWord = w;
+        if (T.held && w > T.heldAt) { T.held = false; HF.held = false; HF.shown = ""; hfDrawRow(); }   // talking again: the normal pause is back
+      }
+    }
+    if (d.tail) T.tail = d.tail;
+    return d;
+  } catch (err) { if (final) throw err; return null; }   // a missed piece is resent with the next one
+  finally { T.busy = false; }
+}
+function hfWordFinish() {
+  const T = HF.turn, r = HF.rec;
+  HF.turn = null; HF.speaking = false; hfStopHearing();
+  r.onstop = () => { HF.queue = HF.queue.then(() => hfLiveFinal(T)); };
+  r.stop();
+  if (HF.on && !HF.hiddenPaused) hfStartRecorder();
+}
+async function hfLiveFinal(T) {
+  while (T.busy) await new Promise(res => setTimeout(res, 100));
+  statusEl.textContent = "👂 Turning that into words…";
+  let said;
+  try { said = await hfLivePost(T, true); }
+  catch (err) { return hfTranscribeAndSend(new Blob(T.chunks, { type: T.mime })); }   // live path failed: the whole turn, the old way
+  return hfDeliver(said);
+}
+function hfWordTick(now, loud) {
+  const T = HF.turn, cfg = hfCfg();
+  if (loud) T.localLoud = now;
+  if (!T.busy && now - T.lastPost >= HF_LIVE_EVERY_MS) hfLivePost(T, false);
+  // 🗣️ the words so far END with the send phrase → send now (hfDeliver cuts the phrase off the final text)
+  if (T.tail && spFind(T.tail)) {
+    statusEl.textContent = "🗣️ Heard \"" + SEND_PHRASE + "\": sending now.";
+    hfWordFinish(); return;
+  }
+  const what = hfWordStep(T, now, cfg);
+  if (what === "finish") { hfWordFinish(); return; }
+  if (what === "discard") {
+    HF.turn = null; HF.speaking = false; hfStopHearing(); hfDiscardAndRestart();
+    statusEl.textContent = "👂 Listening… (that had no words in it, so nothing was sent)"; return;
+  }
+  // the status line: words as they're understood, then a plain countdown. Changes only when the words change.
+  const left = hfWordSecondsLeft(T, now, cfg);
+  const msg = T.held ? "hold" : left != null ? "n" + left : "w" + T.tail;
+  if (msg !== HF.shown) {
+    HF.shown = msg;
+    if (msg.startsWith("n")) statusEl.textContent = "👂 No new words… sending in " + left + " (✋ Hold on to keep going, ➤ Send now to skip the wait)";
+    else if (msg.startsWith("w")) statusEl.textContent = T.tail ? "👂 Hearing: …" + T.tail.slice(-90) : "👂 Hearing you…";
+    hfDrawRow();
+  }
+}
+// ✍️ text in → into the box and sent to the open tab (both modes end up here)
+async function hfDeliver(text) {
+  try {
+    let said = (text || "").trim();
+    const sp = spFind(said);   // 🗣️ "…pick up milk, roger roger over." → the words before it, sent as normal
+    if (sp) said = sp.rest;
+    if (sp && !said && (textEl.value.trim() || pending.length)) { form.requestSubmit(); return; }   // phrase alone = send what's in the box
+    if (!said || said.length < 2 || HF_JUNK.test(said)) { statusEl.textContent = HF.on ? "👂 Listening…" : ""; return; }
+    while (sendBtn.disabled) await new Promise(res => setTimeout(res, 200));   // let a send in flight finish first
+    textEl.value = (textEl.value.trim() ? textEl.value.trim() + " " : "") + said;
+    textEl.dispatchEvent(new Event("input"));
+    statusEl.textContent = "👂 Sending what I heard…";
+    form.requestSubmit();   // the wrong-chat check still applies: if it asks, the words wait in the box for a tap
+  } catch (err) { statusEl.textContent = "👂 That didn't send (" + err.message + "). Still listening."; }
+}
+function hfTick() {
+  if (!HF.on || HF.hiddenPaused) return;
+  const now = Date.now();
+  // 🔊 a reply is being read out loud: don't listen to the speaker. If you're mid-turn, YOUR voice wins: the
+  //    reading pauses and resumes after your turn.
+  const playing = (!player.paused && !player.ended) || browserSpeaking();
+  if (playing) {
+    if (HF.speaking) { LINE.heldForYou = true; pauseReading(); }
+    else HF.mutedUntil = now + 700;
+  }
+  if (now < HF.mutedUntil) { if (now - HF.recStart > 1000) hfDiscardAndRestart(); return; }
+  HF.analyser.getFloatTimeDomainData(HF.buf);
+  let sum = 0; for (let i = 0; i < HF.buf.length; i++) sum += HF.buf[i] * HF.buf[i];
+  const rms = Math.sqrt(sum / HF.buf.length);
+  HF.analyser.getFloatFrequencyData(HF.fbuf);
+  const tonal = hfIsBeep(HF.fbuf, HF.ctx.sampleRate, HF.analyser.fftSize);
+  const cfg = hfCfg();
+  if (HF.turn) {   // 🗣️ word mode, turn open: Whisper decides when it ends (loudness only kept as an offline backup)
+    hfWordTick(now, !tonal && rms > Math.max(cfg.sens.absMin, HF.floor * cfg.sens.mult) * 0.7);
+    return;
+  }
+  const what = hfStep(HF, { rms, tonal, dt: 50 }, now, cfg);
+  if (what === "start" && (hfMode === "words" || hfPocket)) hfWordOpen(now);
+  if (what === "start") { hfBtn.classList.add("hearing"); statusEl.textContent = "👂 Hearing you…"; hfDrawRow(); return; }
+  if (what === "discard") { hfStopHearing(); statusEl.textContent = "👂 Listening…"; hfDiscardAndRestart(); return; }
+  if (what === "finish") { hfFinishTurn(); return; }
+  if (!HF.speaking) { if (now - HF.recStart > HF_IDLE_RESTART_MS) hfDiscardAndRestart(); return; }
+  // ⏳ a plain number that changes once a second, only when it changes (no motion, no flicker)
+  const left = hfSecondsLeft(HF, now, cfg);
+  const msg = HF.held ? "hold" : left == null ? "hear" : "n" + left;
+  if (msg !== HF.shown) {
+    HF.shown = msg;
+    if (msg === "hear") statusEl.textContent = "👂 Hearing you…";
+    else if (msg.startsWith("n")) statusEl.textContent = "👂 Sending in " + left + " … (✋ Hold on to keep going, ➤ Send now to skip the wait)";
+    hfDrawRow();
+  }
+}
+async function hfOn() {
+  if (rec && rec.state === "recording") rec.stop();   // the tap-to-talk mic and hands-free never run together
+  try {
+    HF.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true,
+                                                                     autoGainControl: hfCfg().sens.agc } });
+  } catch (err) { statusEl.textContent = "I couldn't use the microphone. (The browser may need permission.)"; return; }
+  HF.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (HF.ctx.state === "suspended") await HF.ctx.resume().catch(() => {});   // a suspended context hears only zeros
+  const src = HF.ctx.createMediaStreamSource(HF.stream);
+  HF.analyser = HF.ctx.createAnalyser(); HF.analyser.fftSize = 1024; HF.analyser.smoothingTimeConstant = 0.3;
+  HF.buf = new Float32Array(HF.analyser.fftSize);
+  HF.fbuf = new Float32Array(HF.analyser.frequencyBinCount);
+  src.connect(HF.analyser);
+  HF.on = true; HF.hiddenPaused = false; HF.speaking = false; HF.held = false; HF.run = 0; HF.voicedMs = 0; HF.floor = 0.01; HF.shown = "";
+  hfStartRecorder();
+  HF.timer = setInterval(hfTick, 50);
+  hfBtn.setAttribute("aria-pressed", "true"); hfBtn.setAttribute("aria-label", "Stop hands free"); hfBtn.textContent = "👂 On";
+  hfDrawRow();
+  statusEl.textContent = (hfPocket ? "🎒 Pocket mode, " : "") + "👂 Hands-free is on: just talk. I send after " + hfPauseMs / 1000 + " s with " +
+    (hfMode === "words" || hfPocket ? "no new words" : "quiet") + ", or right away when you say \"" + SEND_PHRASE + "\" (change it in ⚙️). It hears the whole room. Tap 👂 to stop.";
+}
+function hfOff(why) {
+  HF.on = false; clearInterval(HF.timer); HF.timer = null;
+  if (HF.rec && HF.rec.state !== "inactive") { HF.rec.ondataavailable = null; HF.rec.onstop = null; HF.rec.stop(); }
+  if (HF.stream) HF.stream.getTracks().forEach(t => t.stop());
+  if (HF.ctx) HF.ctx.close().catch(() => {});
+  HF.stream = HF.ctx = HF.analyser = HF.rec = null; HF.speaking = false; HF.turn = null;
+  hfStopHearing();
+  hfBtn.setAttribute("aria-pressed", "false"); hfBtn.setAttribute("aria-label", "Hands free"); hfBtn.textContent = "👂";
+  statusEl.textContent = why || "👂 Hands-free is off.";
+}
+hfBtn.addEventListener("click", () => { HF.on ? hfOff() : hfOn(); });
+micBtn.addEventListener("click", () => { if (HF.on) hfOff("👂 Hands-free is off (you picked the tap-to-talk mic)."); }, true);
+document.addEventListener("visibilitychange", () => {   // hidden page = not listening, no exceptions
+  if (!HF.on) return;
+  if (document.visibilityState === "hidden") {
+    HF.hiddenPaused = true; HF.speaking = false; HF.turn = null; hfStopHearing();
+    if (HF.rec && HF.rec.state !== "inactive") { HF.rec.ondataavailable = null; HF.rec.onstop = null; HF.rec.stop(); }
+  } else {
+    HF.hiddenPaused = false; HF.run = 0;
+    if (HF.ctx && HF.ctx.state === "suspended") HF.ctx.resume();
+    hfStartRecorder();
+    statusEl.textContent = "👂 Welcome back: listening again.";
+  }
+});
+jump.addEventListener("click", () => { window.scrollTo(0, document.body.scrollHeight); jump.style.display = "none"; });
+window.addEventListener("scroll", () => { if (nearBottom()) jump.style.display = "none"; });
+drawTabs();
+loadVoices().then(load);
+// ⚡ every 3 seconds while you're looking; when the tab is hidden, don't poll at all, and catch up the moment it's
+// visible again. Nothing moves on screen unless a message actually arrived.
+setInterval(() => { if (document.visibilityState === "visible") load(); }, 3000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+setInterval(loadVoices, 120000);
+</script>
+<script>/* 📲 registers the do-nothing service worker so browsers offer "Install". It caches nothing. */ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+</body></html>

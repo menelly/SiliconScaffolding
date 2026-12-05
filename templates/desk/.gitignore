@@ -1,4 +1,14 @@
-# your secret key and your actual cards stay on your computer
+# your secret key and your actual data stay on your computer
 desk.env
 cards.json
-cards.tmp
+tasks.json
+shopping.json
+*.tmp
+table_log.jsonl
+table_queue/
+table_images/
+table_files/
+tts_cache/
+voices.json
+stt_dictionary.txt
+__pycache__/

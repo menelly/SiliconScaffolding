@@ -1,0 +1,5 @@
+# 📖 Your speech-to-text dictionary. Copy to stt_dictionary.txt (it's gitignored: names stay on your computer).
+# One word or name per line: the names of people and pets you talk about, places, your Claude's name,
+# words Whisper keeps spelling wrong. It's a gentle nudge toward these spellings, not a forced vocabulary.
+# Edits take effect on the next recording; no restart needed.
+Claude
